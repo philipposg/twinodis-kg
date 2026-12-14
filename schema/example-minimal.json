@@ -1,0 +1,26 @@
+{
+  "format": "twinodis-attributions/1",
+  "run": {
+    "id": "example-precip-k1-logistic",
+    "station": "demo",
+    "experiment": "EXAMPLE",
+    "script": "demo/run_demo.py",
+    "model": "logistic",
+    "task": "precip",
+    "horizon_steps": 1
+  },
+  "method": {"id": "linear-logit", "label": "standardised feature value x logistic-regression coefficient (logit contribution)"},
+  "cases": [
+    {
+      "reference_time": "2023-03-24 12:00:00",
+      "valid_time": "2023-03-24 12:10:00",
+      "score": 0.25,
+      "predicted": 0,
+      "attributions": [
+        {"feature": "rain_rate_lag1", "contribution": 0.5,
+         "sources": [{"column": "rain_rate", "time": "2023-03-24 11:50:00", "lag_records": 1}]},
+        {"feature": "hour_sin", "contribution": -0.1, "sources": []}
+      ]
+    }
+  ]
+}

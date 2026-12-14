@@ -27,6 +27,8 @@ The `mfao#` and `xai#` terms are defined in one document, `ontology/meteorology_
 | `queries/` | competency and signature queries (`.rq`) with their descriptions; the question list is `queries/COMPETENCY_QUESTIONS.md` |
 | `pipeline/` | station lifting, attribution export and lifting, validation, SPARQL endpoint, benchmarks |
 | `demo/`, `tests/` | synthetic demo and its test |
+| `schema/` | JSON Schema (2020-12) of the attribution export format `twinodis-attributions/1`, with a minimal example |
+| `checks/` | CI checks: export schema, SHACL on the demo output with a broken variant, OWL reasoner |
 | `docs/` | ontology quality checks (FOOPS!, OOPS!), input checksums, local SPARQL endpoint (`docs/ENDPOINT.md`) |
 | `w3id/` | `.htaccess` and README for `https://w3id.org/twinodis/` |
 
@@ -49,6 +51,14 @@ everything into Oxigraph and checks that the SPARQL answers equal pandas answers
 ```bash
 python demo/run_demo.py --keep out
 python pipeline/validate_kg.py out/*.ttl
+```
+
+The CI workflow (`.github/workflows/ci.yml`) also runs these checks on the demo output:
+
+```bash
+python checks/validate_exports.py out/*.json   # exports against schema/twinodis-attributions-1.schema.json
+python checks/shacl_demo.py out                # SHACL on a slice; a broken variant must not conform
+python checks/reasoner_check.py                # HermiT (owlready2, needs Java): consistency, unsatisfiable classes
 ```
 
 See `demo/README.md` for what the fixture covers.
@@ -76,8 +86,8 @@ Copyright 2026 Institute of Computer Science, FORTH.
 
 | Applies to | Licence |
 | :--- | :--- |
-| code: `pipeline/`, `demo/*.py`, `tests/` | Apache License 2.0 (`LICENSE`) |
-| ontology, shapes, queries, documentation and demo data: `ontology/`, `queries/`, `docs/`, `w3id/`, `demo/expected_answers.json`, the Markdown files | CC BY 4.0 (`LICENSE-CC-BY-4.0`) |
+| code: `pipeline/`, `demo/*.py`, `tests/`, `checks/` | Apache License 2.0 (`LICENSE`) |
+| ontology, shapes, queries, documentation and demo data: `ontology/`, `queries/`, `docs/`, `w3id/`, `demo/expected_answers.json`, `schema/`, the Markdown files | CC BY 4.0 (`LICENSE-CC-BY-4.0`) |
 
 ## Acknowledgement
 

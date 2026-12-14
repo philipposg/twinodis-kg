@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://w3id.org/twinodis/schema/twinodis-attributions-1.schema.json",
+  "title": "twinodis-attributions/1",
+  "description": "Per-prediction feature attributions of one model run (one model, one task, one horizon), as written by pipeline/export_attributions.py and demo/run_demo.py and lifted by pipeline/bridge_attributions.py. Required fields are those the bridge reads; times are naive local logger timestamps. Checks that need the station configuration (known source columns) or the whole file (unique reference times, unique features per case, additivity) are done by bridge_attributions.check and SHACL, not here.",
+  "type": "object",
+  "required": ["format", "run", "method", "cases"],
+  "properties": {
+    "format": {"const": "twinodis-attributions/1"},
+    "run": {"$ref": "#/$defs/run"},
+    "method": {"$ref": "#/$defs/method"},
+    "cases": {"type": "array", "items": {"$ref": "#/$defs/case"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "timestamp": {
+      "description": "Naive local logger time, YYYY-MM-DD HH:MM:SS; the bridge adds the UTC offset from the station configuration.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+    },
+    "run": {
+      "type": "object",
+      "required": ["id", "station", "experiment", "script", "model", "task", "horizon_steps"],
+      "properties": {
+        "id": {"description": "Unique and stable; part of every IRI of the run.", "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "station": {"type": "string", "minLength": 1},
+        "experiment": {"type": "string", "minLength": 1},
+        "script": {"type": "string", "minLength": 1},
+        "model": {"type": "string", "minLength": 1},
+        "task": {"type": "string", "minLength": 1},
+        "horizon_steps": {"type": "integer", "minimum": 1},
+        "data_md5": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+        "label_rule": {"type": "string"},
+        "info_set": {"type": "string"},
+        "feature_set": {"type": "string"},
+        "target": {"type": "string"},
+        "train": {"type": "string"},
+        "test": {"type": "string"},
+        "cases": {"type": "string"},
+        "source_file": {"type": "string"},
+        "git_sha": {"type": "string"},
+        "scripts_dirty": {"type": "boolean"},
+        "harness_commit": {"type": "string"},
+        "reproduced_by": {"type": "string"},
+        "reproduced_ap": {"type": "number"},
+        "metrics_ap": {"type": "number"},
+        "metrics_file": {"type": "string"},
+        "metrics_md5": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+        "additivity_max_gap": {"type": "number", "minimum": 0},
+        "started": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "method": {
+      "type": "object",
+      "required": ["id", "label"],
+      "properties": {
+        "id": {"description": "Method identity, e.g. linear-logit, treeshap; shared by all runs that use it.", "type": "string", "minLength": 1},
+        "label": {"type": "string", "minLength": 1},
+        "additive": {"type": "boolean"},
+        "scale": {"type": "string"},
+        "decimals": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "case": {
+      "type": "object",
+      "required": ["reference_time", "valid_time", "score", "predicted", "attributions"],
+      "properties": {
+        "reference_time": {"$ref": "#/$defs/timestamp"},
+        "valid_time": {"$ref": "#/$defs/timestamp"},
+        "score": {"type": "number", "minimum": 0, "maximum": 1},
+        "predicted": {"enum": [0, 1]},
+        "actual": {"enum": [0, 1]},
+        "selection": {"type": "string"},
+        "base_value": {"type": "number"},
+        "margin": {"description": "Raw model output on method.scale; additivity: base_value + sum(contribution) = margin.", "type": "number"},
+        "attributions": {"type": "array", "items": {"$ref": "#/$defs/attribution"}}
+      },
+      "additionalProperties": false
+    },
+    "attribution": {
+      "description": "No feature values (data policy): only the contribution and links to the source records.",
+      "type": "object",
+      "required": ["feature", "contribution", "sources"],
+      "properties": {
+        "feature": {"type": "string", "minLength": 1},
+        "contribution": {"type": "number"},
+        "sources": {"description": "Every record and column the feature value depends on; [] for features computed from no station data.", "type": "array", "items": {"$ref": "#/$defs/source"}}
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": ["column", "time"],
+      "properties": {
+        "column": {"description": "Station CSV column; the allowed set comes from the station configuration.", "type": "string", "minLength": 1},
+        "time": {"$ref": "#/$defs/timestamp"},
+        "lag_records": {"type": "integer", "minimum": 0},
+        "masked": {"description": "Reason the value was replaced before fitting.", "type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  }
+}

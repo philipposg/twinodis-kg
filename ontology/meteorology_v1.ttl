@@ -222,7 +222,7 @@ xai:influences a owl:ObjectProperty ;
 
 xai:hasFeature a owl:ObjectProperty ;
     rdfs:label "has feature"@en ;
-    rdfs:comment "Points to each meteorological variable the attributed feature is computed from (several for a feature combining variables). Used on xai:Feature and, for existing queries, on each xai:FeatureInfluence."@en ;
+    rdfs:comment "Points to each meteorological variable the attributed feature is computed from (several for a feature combining variables). Used on xai:Feature and, for existing queries, on each xai:FeatureInfluence. Use on xai:FeatureInfluence is deprecated since 1.6.1 and will be removed in 2.0; read it from the attribution's xai:ofFeature."@en ;
     rdfs:domain [ owl:unionOf (xai:FeatureInfluence xai:Feature) ] ;
     rdfs:range mfao:MeteorologicalVariable .
 
@@ -281,13 +281,13 @@ xai:contributionValue a owl:DatatypeProperty ;
 
 xai:hasLag a owl:DatatypeProperty ;
     rdfs:label "has lag"@en ;
-    rdfs:comment "Number of records between the forecast reference time and the record a single-record feature was read from (0 = the reference record). Absent for features computed from several records; their source records are given by xai:refersToObservation."@en ;
+    rdfs:comment "Number of records between the forecast reference time and the record a single-record feature was read from (0 = the reference record). Absent for features computed from several records; their source records are given by xai:refersToObservation. Use on xai:FeatureInfluence is deprecated since 1.6.1 and will be removed in 2.0; read it from the attribution's xai:ofFeature."@en ;
     rdfs:domain [ owl:unionOf (xai:FeatureInfluence xai:Feature) ] ;
     rdfs:range xsd:integer .
 
 xai:featureName a owl:DatatypeProperty ;
     rdfs:label "feature name"@en ;
-    rdfs:comment "The model's raw feature column (e.g. rain_rate_lag1), kept because several features map to the same variable."@en ;
+    rdfs:comment "The model's raw feature column (e.g. rain_rate_lag1), kept because several features map to the same variable. Use on xai:FeatureInfluence is deprecated since 1.6.1 and will be removed in 2.0; read it from the attribution's xai:ofFeature."@en ;
     rdfs:domain [ owl:unionOf (xai:FeatureInfluence xai:Feature) ] ;
     rdfs:range xsd:string .
 

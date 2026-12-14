@@ -13,5 +13,13 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt -r checks/requirements.txt
       - run: python -m unittest tests.test_demo_fixture
+      - name: Demo output
+        run: python demo/run_demo.py --keep out
+      - name: Export schema
+        run: python checks/validate_exports.py out/*.json
+      - name: SHACL (demo output and a broken variant)
+        run: python checks/shacl_demo.py out
+      - name: OWL reasoner (HermiT)
+        run: python checks/reasoner_check.py
