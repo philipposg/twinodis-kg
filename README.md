@@ -24,10 +24,10 @@ The `mfao#` and `xai#` terms are defined in one document, `ontology/meteorology_
 | Directory | Content |
 | :--- | :--- |
 | `ontology/` | ontology, SHACL shapes, alignment module and its description, class diagram |
-| `queries/` | competency and signature queries (`.rq`) with their descriptions |
+| `queries/` | competency and signature queries (`.rq`) with their descriptions; the question list is `queries/COMPETENCY_QUESTIONS.md` |
 | `pipeline/` | station lifting, attribution export and lifting, validation, SPARQL endpoint, benchmarks |
 | `demo/`, `tests/` | synthetic demo and its test |
-| `docs/` | ontology quality checks (FOOPS!, OOPS!), input checksums |
+| `docs/` | ontology quality checks (FOOPS!, OOPS!), input checksums, local SPARQL endpoint (`docs/ENDPOINT.md`) |
 | `w3id/` | `.htaccess` and README for `https://w3id.org/twinodis/` |
 
 ## Quick start
@@ -71,7 +71,8 @@ DOI: to be added on release. See `CITATION.cff`.
 
 ## Licence
 
-Copyright 2026 The TwinODIS authors.
+Copyright 2026 Institute of Computer Science, FORTH.
+<!-- TOCHECK: confirm the copyright holder with FORTH before the repository is made public. -->
 
 | Applies to | Licence |
 | :--- | :--- |
