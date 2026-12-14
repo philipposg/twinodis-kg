@@ -1,0 +1,20 @@
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX geosparql: <http://www.opengis.net/ont/geosparql#>
+PREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+# D9 For the forecast issued at 2023-06-02 21:00, which readings (time, value, unit) did the model use, and how much did each contribute?
+SELECT ?feature ?lag ?readAt ?value ?unit ?contribution WHERE {
+  ?case a mfao:MeteorologicalForecast ; mfao:referenceTime/time:inXSDDateTimeStamp ?ref .
+  FILTER(STR(?ref) = "2023-06-02T21:00:00+03:00")
+  ?inf xai:influences ?case ; xai:featureName ?feature ; xai:hasLag ?lag ; xai:contributionValue ?contribution ;
+       xai:refersToObservation ?obs .
+  ?obs sosa:hasSimpleResult ?value ; qudt:hasUnit ?unit ; sosa:phenomenonTime/time:inXSDDateTimeStamp ?readAt .
+} ORDER BY DESC(ABS(?contribution))

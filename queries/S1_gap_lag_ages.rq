@@ -1,0 +1,25 @@
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+# S1 Gap-lag ages. A lag feature (xai:hasLag L > 0) is nominally the reading 10*L minutes before the reference time.
+# After a logging gap, the L-th previous record is older than that. Per run: how many forecasts have at least one
+# lag input whose actual age (reference time minus the source observation's time, both offset-aware, so the
+# spring DST jump counts as 10 min) differs from the nominal 10*L minutes, and how many lag attributions are
+# affected? Needs the station observations (sosa:phenomenonTime) and the attribution layers.
+SELECT ?run (COUNT(DISTINCT ?f) AS ?forecasts) (COUNT(DISTINCT ?fa) AS ?forecastsAffected)
+       (COUNT(DISTINCT ?ia) AS ?lagAttributionsAffected) WHERE {
+  ?f a mfao:MeteorologicalForecast ; prov:wasGeneratedBy ?r .
+  ?r dcterms:identifier ?run .
+  OPTIONAL {
+    ?ia xai:influences ?f ; xai:hasLag ?L ; xai:refersToObservation ?o .
+    FILTER(?L > 0)
+    ?f mfao:referenceTime/time:inXSDDateTime ?tr .
+    ?o sosa:phenomenonTime/time:inXSDDateTime ?to .
+    FILTER(?tr - ?to != STRDT(CONCAT("PT", STR(10 * ?L), "M"), xsd:dayTimeDuration))
+    BIND(?f AS ?fa)
+  }
+} GROUP BY ?run ORDER BY ?run

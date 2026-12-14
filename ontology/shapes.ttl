@@ -1,0 +1,314 @@
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix dqv: <http://www.w3.org/ns/dqv#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix geosparql: <http://www.opengis.net/ont/geosparql#> .
+@prefix xai: <https://w3id.org/twinodis/xai#> .
+@prefix mfao: <https://w3id.org/twinodis/mfao#> .
+@prefix shp: <https://w3id.org/twinodis/shapes#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# SHACL shapes for the TwinODIS knowledge graph. Validate data together with
+# meteorology_v1.ttl (it declares the variable individuals that sh:class checks rely on):
+#   python pipeline/validate_kg.py <data.ttl> ...
+# Severity: sh:Violation = structural defect; sh:Warning = plausibility or a link that
+# may legitimately be absent.
+
+<https://w3id.org/twinodis/shapes>
+    a owl:Ontology ;
+    rdfs:label "TwinODIS SHACL shapes"@en ;
+    dcterms:title "SHACL shapes for the TwinODIS knowledge graph (MFAO-XAI)"@en ;
+    owl:versionInfo "1.6.0" ;
+    vann:preferredNamespacePrefix "shp" ;
+    vann:preferredNamespaceUri "https://w3id.org/twinodis/shapes#" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:creator <https://orcid.org/0000-0002-9539-8749>, <https://orcid.org/0000-0001-6796-1015>, <https://orcid.org/0000-0003-3823-1990>, <https://orcid.org/0000-0002-4099-691X> ;
+    dcterms:issued "2026-12-17"^^xsd:date ;
+    dcterms:publisher [ a foaf:Organization ; foaf:name "Institute of Computer Science, FORTH" ] ;
+    dcterms:bibliographicCitation "F. Gouidis, T. Patkos, R. Dekker, G. Tzagkarakis. MFAO-XAI: A Vocabulary and Lifting Pipeline for Observation-Linked Forecast Attributions. Submitted to ESWC 2027 (Resources track). Full citation and DOI to follow."@en ;
+    rdfs:seeAlso <https://w3id.org/twinodis/mfao> .
+
+<https://orcid.org/0000-0002-9539-8749> a foaf:Person ; foaf:name "Filippos Gouidis" .
+<https://orcid.org/0000-0001-6796-1015> a foaf:Person ; foaf:name "Theodore Patkos" .
+<https://orcid.org/0000-0003-3823-1990> a foaf:Person ; foaf:name "Rommert Dekker" .
+<https://orcid.org/0000-0002-4099-691X> a foaf:Person ; foaf:name "George Tzagkarakis" .
+
+shp:prefixes sh:declare
+    [ sh:prefix "sosa" ; sh:namespace "http://www.w3.org/ns/sosa/"^^xsd:anyURI ] ,
+    [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] ,
+    [ sh:prefix "unit" ; sh:namespace "http://qudt.org/vocab/unit/"^^xsd:anyURI ] ,
+    [ sh:prefix "mfao" ; sh:namespace "https://w3id.org/twinodis/mfao#"^^xsd:anyURI ] ,
+    [ sh:prefix "xai" ; sh:namespace "https://w3id.org/twinodis/xai#"^^xsd:anyURI ] .
+
+### --- Station observations ---
+
+shp:ObservationShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:class mfao:MeteorologicalObservation ;
+    sh:property [ sh:path sosa:madeBySensor ; sh:minCount 1 ; sh:maxCount 1 ; sh:class sosa:Sensor ;
+                  sh:message "Observation must name exactly one sensor (which station it came from)." ] ;
+    sh:property [ sh:path sosa:hasFeatureOfInterest ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sosa:observedProperty ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:class mfao:MeteorologicalVariable ;
+                  sh:message "observedProperty must be a declared MFAO variable (e.g. not the undeclared mfao:T2M)." ] ;
+    sh:property [ sh:path sosa:hasSimpleResult ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path qudt:hasUnit ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path sosa:phenomenonTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:class time:Instant ] .
+
+# Per-variable rules, written in SHACL Core as "does not observe X, or satisfies Y"
+# (sh:or + sh:not). Core constraints are evaluated far faster by pyshacl than per-node
+# SPARQL constraints, which matters with ~10 observations per timestamp.
+
+# One unit per variable, so values of one variable are comparable across stations.
+
+shp:UnitTemperatureShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:message "Temperature observation must have unit unit:DEG_C." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:Temperature ] ] ]
+            [ sh:property [ sh:path qudt:hasUnit ; sh:hasValue unit:DEG_C ] ] ) .
+
+shp:UnitDewPointShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:message "DewPoint observation must have unit unit:DEG_C." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:DewPoint ] ] ]
+            [ sh:property [ sh:path qudt:hasUnit ; sh:hasValue unit:DEG_C ] ] ) .
+
+shp:UnitHumidityShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:message "Humidity observation must have unit unit:PERCENT." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:Humidity ] ] ]
+            [ sh:property [ sh:path qudt:hasUnit ; sh:hasValue unit:PERCENT ] ] ) .
+
+shp:UnitPrecipitationShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:message "Precipitation observation must have unit unit:MilliM." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:Precipitation ] ] ]
+            [ sh:property [ sh:path qudt:hasUnit ; sh:hasValue unit:MilliM ] ] ) .
+
+shp:UnitPrecipitationRateShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:message "PrecipitationRate observation must have unit unit:MilliM-PER-HR." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:PrecipitationRate ] ] ]
+            [ sh:property [ sh:path qudt:hasUnit ; sh:hasValue unit:MilliM-PER-HR ] ] ) .
+
+shp:UnitAtmosphericPressureShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:message "AtmosphericPressure observation must have unit unit:HectoPA." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:AtmosphericPressure ] ] ]
+            [ sh:property [ sh:path qudt:hasUnit ; sh:hasValue unit:HectoPA ] ] ) .
+
+shp:UnitWindSpeedShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:message "WindSpeed observation must have unit unit:KiloM-PER-HR." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:WindSpeed ] ] ]
+            [ sh:property [ sh:path qudt:hasUnit ; sh:hasValue unit:KiloM-PER-HR ] ] ) .
+
+shp:HumidityRangeShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:message "Relative humidity outside 0-100 %." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:Humidity ] ] ]
+            [ sh:property [ sh:path sosa:hasSimpleResult ; sh:minInclusive 0 ; sh:maxInclusive 100 ] ] ) .
+
+shp:RainRateSpikeShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:severity sh:Warning ;
+    sh:message "Rain rate above 500 mm/h: probably a sensor spike." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:PrecipitationRate ] ] ]
+            [ sh:property [ sh:path sosa:hasSimpleResult ; sh:maxInclusive 500 ] ] ) .
+
+shp:InstantShape a sh:NodeShape ;
+    sh:targetClass time:Instant ;
+    sh:property [ sh:path time:inXSDDateTimeStamp ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:datatype xsd:dateTimeStamp ] ;
+    # Plain xsd:dateTime copy for engines without xsd:dateTimeStamp support (author decision 2026-11-11).
+    sh:property [ sh:path time:inXSDDateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:sparql [
+        sh:message "time:inXSDDateTime {?b} differs from time:inXSDDateTimeStamp {?a}." ;
+        sh:prefixes shp:prefixes ;
+        sh:select """
+            PREFIX time: <http://www.w3.org/2006/time#>
+            SELECT $this ?a ?b WHERE {
+                $this time:inXSDDateTimeStamp ?a ; time:inXSDDateTime ?b .
+                FILTER (STR(?a) != STR(?b)) }""" ] .
+
+shp:SensorShape a sh:NodeShape ;
+    sh:targetClass sosa:Sensor ;
+    sh:property [ sh:path sosa:isHostedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mfao:WeatherStation ] ;
+    sh:property [ sh:path sosa:observes ; sh:minCount 1 ; sh:class mfao:MeteorologicalVariable ] ;
+    sh:property [ sh:path mfao:loggingInterval ; sh:maxCount 1 ; sh:datatype xsd:duration ] .
+
+shp:StationShape a sh:NodeShape ;
+    sh:targetClass mfao:WeatherStation ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ] ;
+    sh:property [ sh:path geosparql:hasGeometry ; sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "Station has no geometry." ] .
+
+shp:GeometryShape a sh:NodeShape ;
+    sh:targetClass geosparql:Geometry ;
+    sh:property [ sh:path geosparql:asWKT ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype geosparql:wktLiteral ] .
+
+### --- Explanations ---
+
+shp:ForecastShape a sh:NodeShape ;
+    sh:targetClass mfao:MeteorologicalForecast ;
+    sh:property [ sh:path mfao:referenceTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:class time:Instant ] ;
+    sh:property [ sh:path mfao:validTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:class time:Instant ] ;
+    sh:property [ sh:path mfao:leadTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:class time:Duration ] ;
+    sh:property [ sh:path prov:wasGeneratedBy ; sh:minCount 1 ; sh:class prov:Activity ;
+                  sh:message "Forecast must name the model run (prov:Activity) that produced it." ] ;
+    sh:property [ sh:path xai:baseValue ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path xai:predictionMargin ; sh:maxCount 1 ; sh:datatype xsd:decimal ] .
+
+# 1.6.0: for an additive method, base value + sum of contributions = margin, up to the export's rounding
+# (n + 2 half-units of the 9th decimal) and the run's float gap; 1e-6 is far above both for n <= 100 features.
+shp:AdditivityShape a sh:NodeShape ;
+    # Warning on the shape: pyshacl takes the severity from the shape, not from the constraint node.
+    # Tolerance: the run's declared pre-rounding gap (float32 TreeSHAP reaches ~2e-6) plus 1e-7 for the
+    # 9-decimal rounding of up to ~100 terms; 1e-6 when the run declares no gap.
+    sh:severity sh:Warning ;
+    sh:targetSubjectsOf xai:predictionMargin ;
+    sh:sparql [
+        sh:message "base value + sum of contributions ({?total}) differs from the prediction margin {?m} by more than the run's declared gap." ;
+        sh:prefixes shp:prefixes ;
+        sh:select """
+            PREFIX prov: <http://www.w3.org/ns/prov#>
+            SELECT $this ?m (?b + SUM(?c) AS ?total) WHERE {
+                $this xai:predictionMargin ?m ; xai:baseValue ?b ; prov:wasGeneratedBy ?run .
+                ?run xai:usedMethod/xai:isAdditive true .
+                OPTIONAL { ?run xai:additivityMaxGap ?g }
+                ?i xai:influences $this ; xai:contributionValue ?c }
+            GROUP BY $this ?m ?b ?g
+            HAVING (ABS(?b + SUM(?c) - ?m) > COALESCE(?g + 0.0000001, 0.000001))""" ] .
+
+shp:AttributionRunShape a sh:NodeShape ;
+    sh:targetClass xai:AttributionRun ;
+    sh:property [ sh:path rdf:type ; sh:hasValue prov:Activity ;
+                  sh:message "An attribution run is typed prov:Activity explicitly (no reasoner assumed)." ] ;
+    sh:property [ sh:path xai:usedMethod ; sh:minCount 1 ; sh:maxCount 1 ; sh:class xai:AttributionMethod ] ;
+    sh:property [ sh:path xai:modelFamily ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path xai:task ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path xai:horizonSteps ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path xai:labelRule ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path xai:additivityMaxGap ; sh:maxCount 1 ; sh:datatype xsd:double ] ;
+    sh:property [ sh:path prov:startedAtTime ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] .
+
+shp:AttributionMethodShape a sh:NodeShape ;
+    sh:targetClass xai:AttributionMethod ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ] ;
+    sh:property [ sh:path xai:isAdditive ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path xai:outputScale ; sh:maxCount 1 ; sh:datatype xsd:string ] .
+
+shp:FeatureShape a sh:NodeShape ;
+    sh:targetClass xai:Feature ;
+    sh:property [ sh:path xai:featureName ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path xai:hasFeature ; sh:class mfao:MeteorologicalVariable ] ;
+    sh:property [ sh:path xai:hasLag ; sh:maxCount 1 ; sh:datatype xsd:integer ] .
+
+# The valid time must come after the reference time.
+shp:ForecastTimeOrderShape a sh:NodeShape ;
+    sh:targetClass mfao:MeteorologicalForecast ;
+    sh:sparql [
+        sh:message "validTime {?v} is not after referenceTime {?r}." ;
+        sh:prefixes shp:prefixes ;
+        sh:select """
+            PREFIX time: <http://www.w3.org/2006/time#>
+            SELECT $this ?r ?v WHERE {
+                $this mfao:referenceTime/time:inXSDDateTimeStamp ?r ;
+                      mfao:validTime/time:inXSDDateTimeStamp ?v .
+                FILTER (?v <= ?r) }""" ] .
+
+shp:FeatureInfluenceShape a sh:NodeShape ;
+    sh:targetClass xai:FeatureInfluence ;
+    sh:property [ sh:path xai:influences ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mfao:MeteorologicalForecast ] ;
+    sh:property [ sh:path xai:hasFeature ; sh:class mfao:MeteorologicalVariable ] ;
+    sh:property [ sh:path xai:hasFeature ; sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "Attribution names no physical variable (feature not computed from station data?)." ] ;
+    sh:property [ sh:path xai:featureName ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path xai:hasLag ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    # Lexical form of decimals ("2.7e-05"^^xsd:decimal is ill-typed) is checked by validate_kg.py on the file
+    # text: rdflib parses the value before pyshacl sees it, so neither sh:datatype nor sh:pattern catches it.
+    sh:property [ sh:path xai:contributionValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path xai:attributionMethod ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasGeneratedBy ; sh:minCount 1 ; sh:class prov:Activity ] ;
+    sh:property [ sh:path xai:refersToObservation ; sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "Attribution is not linked to the observation it was computed from." ] ;
+    sh:property [ sh:path xai:ofFeature ; sh:minCount 1 ; sh:maxCount 1 ; sh:class xai:Feature ] .
+
+# No reasoner is assumed: a masked source is stated with both xai:maskedObservation and xai:refersToObservation.
+
+shp:MaskedSubsetShape a sh:NodeShape ;
+    sh:targetSubjectsOf xai:maskedObservation ;
+    sh:sparql [
+        sh:message "Masked observation {?o} is not also stated with xai:refersToObservation." ;
+        sh:prefixes shp:prefixes ;
+        sh:select """SELECT $this ?o WHERE { $this xai:maskedObservation ?o .
+                                              FILTER NOT EXISTS { $this xai:refersToObservation ?o } }""" ] .
+
+# The influence's feature name must equal its feature node's.
+shp:FeatureNameMatchShape a sh:NodeShape ;
+    sh:targetSubjectsOf xai:ofFeature ;
+    sh:sparql [
+        sh:message "Feature name {?n} differs from the feature node's {?m}." ;
+        sh:prefixes shp:prefixes ;
+        sh:select """SELECT $this ?n ?m WHERE { $this xai:featureName ?n ; xai:ofFeature/xai:featureName ?m .
+                                                 FILTER (?n != ?m) }""" ] .
+
+# Checked only when the station graph is loaded alongside: every linked observation must
+# observe one of the variables the attribution names.
+shp:InfluenceObservationMatchShape a sh:NodeShape ;
+    sh:targetClass xai:FeatureInfluence ;
+    sh:sparql [
+        sh:message "Linked observation {?obs} observes {?p}, which the attribution does not name." ;
+        sh:prefixes shp:prefixes ;
+        sh:select """
+            PREFIX xai: <https://w3id.org/twinodis/xai#>
+            SELECT $this ?obs ?p WHERE {
+                $this xai:refersToObservation ?obs .
+                ?obs sosa:observedProperty ?p .
+                FILTER NOT EXISTS { $this xai:hasFeature ?p } }""" ] .
+
+### --- Agricultural impacts ---
+
+shp:AgriculturalImpactShape a sh:NodeShape ;
+    sh:targetClass mfao:AgriculturalImpact ;
+    sh:property [ sh:path mfao:impactsCrop ; sh:minCount 1 ; sh:class mfao:CropType ] ;
+    sh:property [ sh:path mfao:hasImpactValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path mfao:validTime ; sh:minCount 1 ; sh:class time:Instant ] .
+
+### --- Plausibility ranges (match station_lifting.PLAUSIBLE; the mappers skip such values) ---
+
+shp:TemperatureRangeShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:message "Temperature outside -30..50 C: a logger sentinel." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:Temperature ] ] ]
+            [ sh:property [ sh:path sosa:hasSimpleResult ; sh:minInclusive -30 ; sh:maxInclusive 50 ] ] ) .
+
+shp:DewPointRangeShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:message "Dew point outside -40..40 C: a logger sentinel." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:DewPoint ] ] ]
+            [ sh:property [ sh:path sosa:hasSimpleResult ; sh:minInclusive -40 ; sh:maxInclusive 40 ] ] ) .
+
+shp:PressureRangeShape a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    sh:message "Pressure outside 900..1100 hPa." ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sosa:observedProperty ; sh:hasValue mfao:AtmosphericPressure ] ] ]
+            [ sh:property [ sh:path sosa:hasSimpleResult ; sh:minInclusive 900 ; sh:maxInclusive 1100 ] ] ) .
+
+### --- Quality-annotation layer (<station output>_quality.ttl) ---
+
+shp:QualityAnnotationShape a sh:NodeShape ;
+    sh:targetClass dqv:QualityAnnotation ;
+    sh:property [ sh:path oa:hasTarget ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path oa:bodyValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path oa:motivatedBy ; sh:hasValue dqv:qualityAssessment ] .

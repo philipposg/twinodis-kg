@@ -1,0 +1,61 @@
+{
+  "config": "twinodis-station/1",
+  "note": "DWD station 01580 Geisenheim (Rheingau, 111.15 m, 49.9859 N 7.9548 E), CDC open-data 10-minute archive. Read by station_lifting.py and bridge_attributions.py like stations/crete_davis.json; the keys under dwd are read only by pipeline/dwd_station.py, which downloads the products and writes the frame the lifter takes.",
+  "licence": {
+    "id": "https://creativecommons.org/licenses/by/4.0/",
+    "terms": "Terms_of_use.txt shipped with the CDC data: \"The Creative Commons BY 4.0 - Licence \"CC BY 4.0\" apply. For detailed information see https://www.dwd.de/copyright Status: May 2024\"",
+    "attribution": "Based on data from Deutscher Wetterdienst, own elements added (DWD Climate Data Center, 10-minute station observations, station 01580 Geisenheim; CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Changes: unit conversion of wind speed, derived rain rate, RDF lifting, forecast attributions."
+  },
+  "source": {
+    "iri": "https://w3id.org/twinodis/data/source/dwd_01580_10min.csv",
+    "label": "dwd_01580_10min.csv (written by pipeline/dwd_station.py from the DWD CDC 10-minute products)",
+    "md5": "e24d9fa4955d01b4721cb313c8e37242",
+    "md5_note": "MD5 of the CSV that pipeline/dwd_station.py writes for the configured window (stable across runs on 2026-11-23); the driver reports a mismatch."
+  },
+  "time": {
+    "clock": "utc",
+    "stamp": "interval end",
+    "note": "MESS_DATUM is UTC from the year 2000 on (MEZ before; DESCRIPTION_obsgermany_climate_10min_*_en.pdf). Sums and means (RWS_10, FF_10) cover the previous 10 minutes; temperature and humidity are instantaneous at the stamp. Precipitation: the gauge is a rain[e]H3 since 2020-03-19 (Metadaten_Geraete_Niederschlagshoehe_01580.txt), for which DWD states that the stamp is the end of the interval; the Pluvio before it lags by about 5 minutes, so windows before 2020-03-19 are not used."
+  },
+  "variables": {
+    "temp_out": ["temp", "Temperature", "DEG_C"],
+    "out_hum": ["hum", "Humidity", "PERCENT"],
+    "rain": ["rain", "Precipitation", "MilliM"],
+    "rain_rate": ["rainrate", "PrecipitationRate", "MilliM-PER-HR"],
+    "dew_pt": ["dew", "DewPoint", "DEG_C"],
+    "bar": ["bar", "AtmosphericPressure", "HectoPA"],
+    "wind_speed": ["wind", "WindSpeed", "KiloM-PER-HR"]
+  },
+  "plausible": {
+    "temp_out": [-30, 50],
+    "dew_pt": [-40, 40],
+    "out_hum": [0, 100],
+    "bar": [900, 1100],
+    "wind_speed": [0, 200],
+    "rain": [0, null],
+    "rain_rate": [0, null]
+  },
+  "derived_from": {"dew_pt": ["temp_out", "out_hum"], "rain_rate": ["rain"]},
+  "missing_values": [-999],
+  "dwd": {
+    "station_id": "01580",
+    "base_url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/",
+    "products": {
+      "air_temperature/historical/10minutenwerte_TU_01580_20200101_20251231_hist.zip": "1aeabb30f0c342748d107259d93a5246",
+      "precipitation/historical/10minutenwerte_nieder_01580_20200101_20251231_hist.zip": "247175e668cb98f14c74fceca12ad34f",
+      "wind/historical/10minutenwerte_wind_01580_20200101_20251231_hist.zip": "3aa34a0084e572ff5ae975dac13af47c"
+    },
+    "columns": {
+      "temp_out": {"from": "TT_10", "note": "air temperature 2 m, instantaneous"},
+      "out_hum": {"from": "RF_10", "note": "relative humidity, instantaneous"},
+      "rain": {"from": "RWS_10", "note": "precipitation sum of the previous 10 minutes"},
+      "rain_rate": {"from": "RWS_10", "scale": 6, "note": "mean intensity over the 10 minutes (sum x 6); the Davis rain rate is a peak rate, so the two are not the same quantity"},
+      "dew_pt": {"from": "TD_10", "note": "computed by DWD from TT_10 and RF_10"},
+      "bar": {"from": "PP_10", "note": "pressure at station altitude (not reduced to sea level)"},
+      "wind_speed": {"from": "FF_10", "scale": 3.6, "note": "10-minute mean, m/s converted to km/h"}
+    },
+    "window": ["2023-03-01 00:00", "2023-03-31 23:50"],
+    "test_start": "2023-03-22 00:00",
+    "window_note": "March 2023: all products report every slot (no -999, no absent stamps), 419 wet records; the gauge is the rain[e]H3. Same month as the synthetic demo and inside the period of the Crete experiments."
+  }
+}

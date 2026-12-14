@@ -1,0 +1,17 @@
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+# E1 rewritten: inner join for features with sources, UNION the attributions that have none.
+SELECT ?feature ?contribution ?obs ?value ?t WHERE {
+  { ?inf xai:influences <https://w3id.org/twinodis/data/xai/e046-precip-k1-logistic-combined/forecast_20230602T2100> ; xai:featureName ?feature ; xai:contributionValue ?contribution ;
+         xai:refersToObservation ?obs .
+    ?obs sosa:hasSimpleResult ?value ; sosa:phenomenonTime/time:inXSDDateTimeStamp ?t . }
+  UNION
+  { ?inf xai:influences <https://w3id.org/twinodis/data/xai/e046-precip-k1-logistic-combined/forecast_20230602T2100> ; xai:featureName ?feature ; xai:contributionValue ?contribution .
+    FILTER NOT EXISTS { ?inf xai:refersToObservation ?any } }
+} ORDER BY DESC(ABS(?contribution))

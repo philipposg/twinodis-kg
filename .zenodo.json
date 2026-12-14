@@ -1,0 +1,16 @@
+{
+  "title": "MFAO-XAI: A Vocabulary and Lifting Pipeline for Observation-Linked Forecast Attributions",
+  "version": "1.6.0",
+  "upload_type": "software",
+  "description": "OWL ontology (MFAO and its XAI module), SHACL shapes, alignments, SPARQL competency queries, lifting and validation pipeline, and a synthetic end-to-end demo for weather observations and the machine-learning feature attributions linked to the observations they are computed from.",
+  "creators": [
+    {"name": "Gouidis, Filippos", "orcid": "0000-0002-9539-8749", "affiliation": "Institute of Computer Science, FORTH"},
+    {"name": "Patkos, Theodore", "orcid": "0000-0001-6796-1015", "affiliation": "Institute of Computer Science, FORTH"},
+    {"name": "Dekker, Rommert", "orcid": "0000-0003-3823-1990", "affiliation": "Erasmus University Rotterdam"},
+    {"name": "Tzagkarakis, George", "orcid": "0000-0002-4099-691X", "affiliation": "Institute of Computer Science, FORTH"}
+  ],
+  "license": "Apache-2.0",
+  "keywords": ["ontology", "SOSA", "explainable AI", "feature attribution", "weather observations", "knowledge graph"],
+  "grants": [{"id": "10.3030/101160009"}],
+  "notes": "Code under Apache-2.0; ontology, shapes, queries, documentation and demo data under CC-BY-4.0 (see README)."
+}

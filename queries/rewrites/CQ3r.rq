@@ -1,0 +1,17 @@
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+# CQ3 rewritten: choose the top 10 (attribution, variable) rows first, then fetch the case labels.
+SELECT ?caseLabel ?feature ?contribution WHERE {
+  { SELECT ?inf ?feature ?contribution WHERE {
+      ?inf xai:contributionValue ?contribution ; xai:hasFeature ?feature .
+      FILTER(ABS(?contribution) > 5)
+    } ORDER BY DESC(ABS(?contribution)) LIMIT 10 }
+  ?inf a xai:FeatureInfluence ; xai:influences ?case .
+  ?case rdfs:label ?caseLabel .
+} ORDER BY DESC(ABS(?contribution))

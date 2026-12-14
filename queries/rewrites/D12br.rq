@@ -1,0 +1,32 @@
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+# OXIGRAPH-ONLY WORKAROUND: on QLever this gives a different answer (55 / 250 instead of 57 / 252),
+# because the sort key uses STR() of a number, whose text form differs between engines. The canonical
+# query is ../D12_model_disagreement.rq (resp. ../D12b_shared_variable.rq).
+# D12b rewritten (count of positive forecast cases whose dominant inputs share a physical variable): one pass per model computes, per positive-case reference time, the dominant feature directly
+# (attribution with the largest |contribution|), then the two passes are joined on the reference time.
+# Sort key "<10000 + |contribution|>#<feature>": "#" sorts below "." and the digits, so a zero
+# contribution ("10000#f") ranks below "10000.3#g" (with "|" as separator a zero wrongly won: 8 cases).
+# Valid while |contribution| < 90000 (observed values are far below this).
+SELECT (COUNT(DISTINCT ?ref) AS ?eventsSharingAVariable) WHERE {
+  { SELECT ?ref (MAX(?k) AS ?bestL) WHERE {
+      ?cL prov:wasGeneratedBy <https://w3id.org/twinodis/data/xai/e046-precip-k1-logistic-combined/run> ; xai:actualValue 1 ; mfao:referenceTime ?ref .
+      ?iL xai:influences ?cL ; xai:contributionValue ?c ; xai:featureName ?f .
+      BIND(CONCAT(STR(10000 + ABS(?c)), "#", ?f) AS ?k) } GROUP BY ?ref }
+  { SELECT ?ref (MAX(?k2) AS ?bestX) WHERE {
+      ?cX prov:wasGeneratedBy <https://w3id.org/twinodis/data/xai/e046-precip-k1-xgboost-combined/run> ; xai:actualValue 1 ; mfao:referenceTime ?ref .
+      ?iX xai:influences ?cX ; xai:contributionValue ?d ; xai:featureName ?g .
+      BIND(CONCAT(STR(10000 + ABS(?d)), "#", ?g) AS ?k2) } GROUP BY ?ref }
+  BIND(STRAFTER(?bestL, "#") AS ?topLogistic)
+  BIND(STRAFTER(?bestX, "#") AS ?topXGBoost)
+  ?cL2 prov:wasGeneratedBy <https://w3id.org/twinodis/data/xai/e046-precip-k1-logistic-combined/run> ; mfao:referenceTime ?ref .
+  ?iL2 xai:influences ?cL2 ; xai:featureName ?topLogistic ; xai:hasFeature ?v .
+  ?cX2 prov:wasGeneratedBy <https://w3id.org/twinodis/data/xai/e046-precip-k1-xgboost-combined/run> ; mfao:referenceTime ?ref .
+  ?iX2 xai:influences ?cX2 ; xai:featureName ?topXGBoost ; xai:hasFeature ?v .
+}

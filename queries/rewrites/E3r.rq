@@ -1,0 +1,13 @@
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+# E3 rewritten: start from the quality annotations.
+SELECT DISTINCT ?case WHERE {
+  ?q a dqv:QualityAnnotation ; oa:hasTarget ?obs .
+  ?inf xai:refersToObservation ?obs ; prov:wasGeneratedBy <https://w3id.org/twinodis/data/xai/e046-precip-k1-logistic-combined/run> ; xai:influences ?case .
+} ORDER BY ?case

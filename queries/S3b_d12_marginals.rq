@@ -1,0 +1,17 @@
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+# S3b Chance baseline for S3: per run, how often each feature dominates over the positive forecast cases (a tied
+# case counts once for every tied feature). With pL, pX the two models' shares, the agreement expected if the
+# two choices were independent is sum over feature pairs of pL(g) pX(h) [g, h agree at the level], using the
+# features' variables (xai:hasFeature) and source signatures (column, lag) for the shared-variable and
+# shared-observation levels.
+SELECT ?run ?feature (COUNT(*) AS ?cases) WHERE {
+  { SELECT ?r ?ref (MAX(ABS(?c)) AS ?m) WHERE {
+      ?f prov:wasGeneratedBy ?r ; xai:actualValue 1 ; mfao:referenceTime ?ref .
+      ?i xai:influences ?f ; xai:contributionValue ?c . } GROUP BY ?r ?ref }
+  ?f2 prov:wasGeneratedBy ?r ; mfao:referenceTime ?ref .
+  ?i2 xai:influences ?f2 ; xai:contributionValue ?c2 ; xai:featureName ?feature . FILTER(ABS(?c2) = ?m)
+  ?r dcterms:identifier ?run .
+} GROUP BY ?run ?feature ORDER BY ?run DESC(?cases)

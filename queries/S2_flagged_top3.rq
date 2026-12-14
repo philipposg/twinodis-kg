@@ -1,0 +1,23 @@
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+# S2 Which forecasts had a quality-flagged reading (dqv:hasQualityAnnotation) under one of their three most
+# influential inputs? Per run and flagged variable. Rank = 1 + number of attributions of the same forecast with a
+# strictly larger |contribution|, so tied inputs share a rank and "top 3" may hold more than three inputs.
+# forecastsTouching counts forecasts with any attribution linked to a flagged reading, at any rank.
+# The larger siblings are counted through BIND(IF(...)) over all siblings (?i itself is one, so the join never
+# empties), not through OPTIONAL { ... FILTER(ABS(?d) > ABS(?c)) }: QLever evaluates a FILTER inside OPTIONAL
+# without the outer ?c, which gave every touching forecast rank 1.
+SELECT ?run ?variable (COUNT(DISTINCT ?f) AS ?forecastsTouching) (COUNT(DISTINCT ?fTop) AS ?forecastsTop3)
+       (MIN(?rank) AS ?bestRank) WHERE {
+  { SELECT ?i ?f ?r ?variable (1 + COUNT(DISTINCT ?larger) AS ?rank) WHERE {
+      ?obs dqv:hasQualityAnnotation ?qa ; sosa:observedProperty ?variable .
+      ?i xai:refersToObservation ?obs ; xai:influences ?f ; xai:contributionValue ?c ; prov:wasGeneratedBy ?r .
+      ?j xai:influences ?f ; xai:contributionValue ?d .
+      BIND(IF(ABS(?d) > ABS(?c), ?j, ?unbound) AS ?larger)
+    } GROUP BY ?i ?f ?r ?variable }
+  ?r dcterms:identifier ?run .
+  BIND(IF(?rank <= 3, ?f, ?unbound) AS ?fTop)
+} GROUP BY ?run ?variable ORDER BY ?run ?variable

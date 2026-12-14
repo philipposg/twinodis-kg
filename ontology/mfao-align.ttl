@@ -1,0 +1,54 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix mfao: <https://w3id.org/twinodis/mfao#> .
+@prefix xai: <https://w3id.org/twinodis/xai#> .
+@prefix weo: <http://ns.inria.fr/meteo/ontology/> .
+@prefix wevp: <http://ns.inria.fr/meteo/vocab/weatherproperty/> .
+@prefix mls: <http://www.w3.org/ns/mls#> .
+@prefix mexcore: <http://mex.aksw.org/mex-core#> .
+@prefix mexperf: <http://mex.aksw.org/mex-perf#> .
+@prefix mexalgo: <http://mex.aksw.org/mex-algo#> .
+@prefix eo: <https://purl.org/heals/eo#> .
+@prefix ontodm: <http://www.ontodm.com/OntoDM-core/> .
+
+# Alignment module for MFAO / XAI. Not imported by meteorology_v1.ttl: load it only when the
+# mappings are wanted. SKOS mapping properties only (no OWL equivalence), so loading it adds no
+# entailments over the other ontologies. Rationale and sources: ALIGNMENT.md.
+
+<https://w3id.org/twinodis/mfao-align>
+    a owl:Ontology ;
+    rdfs:label "MFAO / XAI alignment to WeKG-MF, ML-Schema, MEX, EO and OntoDM-core"@en ;
+    owl:versionInfo "1.5.0" ;
+    dcterms:created "2026-11-06"^^<http://www.w3.org/2001/XMLSchema#date> ;
+    rdfs:comment "Mappings read from the ontology files listed in ALIGNMENT.md (fetched 2026-11-06)."@en .
+
+# --- WeKG-MF ---
+# closeMatch, not exactMatch: WeKG's class is "Meteo France Synop Weather Station".
+mfao:WeatherStation skos:closeMatch weo:WeatherStation .
+mfao:MeteorologicalObservation skos:closeMatch weo:MeteorologicalObservation .
+mfao:MeteorologicalVariable skos:closeMatch weo:WeatherProperty .
+mfao:Temperature skos:exactMatch wevp:airTemperature .
+mfao:Humidity skos:exactMatch wevp:airRelativeHumidity .
+mfao:DewPoint skos:exactMatch wevp:dewPointTemperature .
+mfao:WindSpeed skos:closeMatch wevp:windAverageSpeed .
+mfao:Precipitation skos:closeMatch wevp:precipitationAmount .
+mfao:AtmosphericPressure skos:relatedMatch wevp:seaLevelPressure, wevp:stationPressure .
+mfao:loggingInterval skos:relatedMatch weo:Interval10m .
+
+# --- Explanations and model runs ---
+# EO v3 term (Ontologies/v3) and v2 term (served at the PURL https://purl.org/heals/eo).
+xai:attributionMethod skos:closeMatch eo:FeatureRelevanceMethod, eo:FeatureRelevanceMethods ;
+    skos:relatedMatch mls:Algorithm, mexalgo:Algorithm .
+xai:hasFeature skos:relatedMatch mls:Feature, mexcore:Feature, ontodm:OntoDM_000298 .
+xai:predictedValue skos:closeMatch mexperf:predictedValue .
+xai:actualValue skos:closeMatch mexperf:realValue .
+mfao:MeteorologicalForecast skos:relatedMatch mexcore:FactPrediction, eo:SystemRecommendation .
+# xai:FeatureInfluence, xai:contributionValue, xai:hasLag, xai:refersToObservation: no counterpart
+# in WeKG-MF, ML-Schema, MEX 1.0.2, EO v2/v3 or OntoDM-core (ALIGNMENT.md, section 2). Papers that
+# define attribution nodes outside these vocabularies: ALIGNMENT.md, section 3.
+
+# Recommended typing for instances (not asserted here; see ALIGNMENT.md): a model run as mls:Run,
+# its script as mls:Implementation, the set of influences of one forecast as eo:LocalExplanation.

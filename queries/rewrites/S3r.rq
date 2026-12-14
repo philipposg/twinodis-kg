@@ -1,0 +1,15 @@
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+# S3 rewritten: start from the quality annotations (12), walk back to the attributions that used those readings.
+SELECT ?case ?feature ?contribution ?value ?note WHERE {
+  ?q a dqv:QualityAnnotation ; oa:hasTarget ?obs ; oa:bodyValue ?note .
+  ?obs sosa:hasSimpleResult ?value .
+  ?inf xai:refersToObservation ?obs ; xai:influences ?case ; xai:featureName ?feature ;
+       xai:contributionValue ?contribution .
+} ORDER BY DESC(?contribution)

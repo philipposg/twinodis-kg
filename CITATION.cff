@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this resource, please cite it as below."
+title: "MFAO-XAI: A Vocabulary and Lifting Pipeline for Observation-Linked Forecast Attributions"
+type: software
+version: 1.6.0
+date-released: 2026-12-17
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+repository-code: "https://github.com/philipposg/twinodis-kg"
+url: "https://w3id.org/twinodis/mfao"
+keywords:
+  - ontology
+  - SOSA
+  - explainable AI
+  - feature attribution
+  - weather observations
+  - knowledge graph
+authors:
+  - family-names: Gouidis
+    given-names: Filippos
+    orcid: "https://orcid.org/0000-0002-9539-8749"
+    affiliation: "Institute of Computer Science, FORTH"
+  - family-names: Patkos
+    given-names: Theodore
+    orcid: "https://orcid.org/0000-0001-6796-1015"
+    affiliation: "Institute of Computer Science, FORTH"
+  - family-names: Dekker
+    given-names: Rommert
+    orcid: "https://orcid.org/0000-0003-3823-1990"
+    affiliation: "Erasmus University Rotterdam"
+  - family-names: Tzagkarakis
+    given-names: George
+    orcid: "https://orcid.org/0000-0002-4099-691X"
+    affiliation: "Institute of Computer Science, FORTH"

@@ -1,0 +1,84 @@
+# TwinODIS knowledge graph: MFAO-XAI
+
+MFAO-XAI is an OWL ontology and lifting pipeline for weather-station observations and for the
+feature attributions of machine-learning forecasts made from them. Each attribution is linked to the
+individual `sosa:Observation`s its feature value was computed from, with the lag, reference time,
+valid time and lead time of the forecast. The resource contains the ontology, SHACL shapes,
+alignments to related vocabularies, SPARQL competency queries, the lifting and validation code, and
+a synthetic end-to-end demo.
+
+## Namespaces
+
+| Prefix | IRI | Content |
+| :--- | :--- | :--- |
+| `mfao:` | `https://w3id.org/twinodis/mfao#` | weather observations, stations, sensors, data quality, forecasts |
+| `xai:` | `https://w3id.org/twinodis/xai#` | runs, forecasts, feature influences and their links to observations |
+| `shp:` | `https://w3id.org/twinodis/shapes#` | SHACL shapes |
+| | `https://w3id.org/twinodis/data/` | instance data (deterministic IRIs) |
+
+The `mfao#` and `xai#` terms are defined in one document, `ontology/meteorology_v1.ttl`
+(version 1.6.0, also at `ontology/1.6.0/`). The w3id redirect rules are in `w3id/`.
+
+## Contents
+
+| Directory | Content |
+| :--- | :--- |
+| `ontology/` | ontology, SHACL shapes, alignment module and its description, class diagram |
+| `queries/` | competency and signature queries (`.rq`) with their descriptions |
+| `pipeline/` | station lifting, attribution export and lifting, validation, SPARQL endpoint, benchmarks |
+| `demo/`, `tests/` | synthetic demo and its test |
+| `docs/` | ontology quality checks (FOOPS!, OOPS!), input checksums |
+| `w3id/` | `.htaccess` and README for `https://w3id.org/twinodis/` |
+
+## Quick start
+
+Python 3.10 or 3.11:
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python demo/run_demo.py                  # exits 0 when every check passes
+python -m unittest tests.test_demo_fixture
+```
+
+The demo generates a fictitious station from a fixed seed, lifts it to SOSA with DQV quality
+annotations, fits a logistic model and XGBoost, exports and lifts their attributions, loads
+everything into Oxigraph and checks that the SPARQL answers equal pandas answers and
+`demo/expected_answers.json`. To validate its output against the shapes:
+
+```bash
+python demo/run_demo.py --keep out
+python pipeline/validate_kg.py out/*.ttl
+```
+
+See `demo/README.md` for what the fixture covers.
+
+## Data not included
+
+The station readings belong to the station owners and are not published here: no station
+observation graph, no CSV of readings and no attribution layer of real data is included.
+Attribution layers are withheld as well, because they can reveal the readings. For a linear model
+each contribution is an affine function of the reading, w_j (x_j − mean_j), so the contributions
+of every reference time reproduce the 10-minute series; TreeSHAP values also track the inputs
+closely. Anyone who holds the owners' files can regenerate every layer exactly with the code in
+`pipeline/` (see `docs/INPUT_CHECKSUMS.md` for the checksums of the input files).
+
+## Citation
+
+F. Gouidis, T. Patkos, R. Dekker, G. Tzagkarakis. MFAO-XAI: A Vocabulary and Lifting Pipeline for
+Observation-Linked Forecast Attributions. Submitted to ESWC 2027 (Resources track).
+DOI: to be added on release. See `CITATION.cff`.
+
+## Licence
+
+Copyright 2026 The TwinODIS authors.
+
+| Applies to | Licence |
+| :--- | :--- |
+| code: `pipeline/`, `demo/*.py`, `tests/` | Apache License 2.0 (`LICENSE`) |
+| ontology, shapes, queries, documentation and demo data: `ontology/`, `queries/`, `docs/`, `w3id/`, `demo/expected_answers.json`, the Markdown files | CC BY 4.0 (`LICENSE-CC-BY-4.0`) |
+
+## Acknowledgement
+
+TwinODIS is funded by the European Union's Horizon Europe programme under Grant Agreement
+No. 101160009.

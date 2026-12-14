@@ -1,0 +1,42 @@
+{
+  "config": "twinodis-station/1",
+  "note": "Station configuration for the TwinODIS Crete stations (Davis loggers). station_lifting.py and bridge_attributions.py read every station-specific constant from a file like this one; a new station supplies its own (e.g. stations/dwd_<id>.json, demo/ writes one for the synthetic station).",
+  "source": {
+    "iri": "https://w3id.org/twinodis/data/source/weather_clean_full.csv",
+    "label": "outputs/weather_clean_full.csv",
+    "md5": "09c3991c61ee96d703338f69663b74f6"
+  },
+  "time": {
+    "clock": "local-eu-dst",
+    "standard_offset": "+02:00",
+    "summer_offset": "+03:00",
+    "switch_local": "02:00",
+    "ambiguous": "first",
+    "stamp": "interval end",
+    "note": "Naive local logger time with daylight saving. Summer time starts strictly after 02:00 local on the last Sunday of March and ends at 02:00 local on the last Sunday of October; the repeated autumn slot (01:00-01:59 local) is resolved to its first occurrence, i.e. summer time (see station_lifting.local_offsets)."
+  },
+  "variables": {
+    "temp_out": ["temp", "Temperature", "DEG_C"],
+    "out_hum": ["hum", "Humidity", "PERCENT"],
+    "rain": ["rain", "Precipitation", "MilliM"],
+    "rain_rate": ["rainrate", "PrecipitationRate", "MilliM-PER-HR"],
+    "dew_pt": ["dew", "DewPoint", "DEG_C"],
+    "bar": ["bar", "AtmosphericPressure", "HectoPA"],
+    "wind_speed": ["wind", "WindSpeed", "KiloM-PER-HR"]
+  },
+  "plausible": {
+    "temp_out": [-30, 50],
+    "dew_pt": [-40, 40],
+    "out_hum": [0, 100],
+    "bar": [900, 1100],
+    "wind_speed": [0, 200],
+    "rain": [0, null],
+    "rain_rate": [0, null]
+  },
+  "derived_from": {"dew_pt": ["temp_out", "out_hum"]},
+  "missing_values": [],
+  "quality": {
+    "rain_rate_spike": 500,
+    "note": "Rain rate above 500 mm/h, kept as recorded. The logger computes rain rate from the time between two successive 0.2 mm bucket tips, so a very short interval (e.g. a double tip) yields a rate far above what the record's rain total implies."
+  }
+}

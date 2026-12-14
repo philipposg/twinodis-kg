@@ -1,0 +1,73 @@
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+# S3 (D12 over all layers and horizons) For the positive forecast cases (xai:actualValue 1) of every task and
+# horizon, does the input dominating the logistic prediction agree with the one dominating XGBoost's, at three
+# levels: the same feature, a shared physical variable (xai:hasFeature), a shared source observation
+# (xai:refersToObservation)? "Dominating" = largest |contribution|. Ties at the top are kept: a case agrees at a
+# level if any pair of tied top inputs agrees, and tiedL/tiedX count the cases with a tie. Logistic and XGBoost
+# runs of one configuration share their cases and are paired by run identifier.
+# Shape (for QLever's planner): the top inputs per (run, case) are computed in subqueries before any join between
+# the two models; the variable and observation levels join two such tables on the shared ?v / ?o and are counted
+# with COUNT(?va) / COUNT(?ob). A formulation with EXISTS inside BIND, or with the hasFeature / refersToObservation
+# patterns outside the subqueries, ran out of 12 GB on QLever (the planner joined all influences on ?v first).
+SELECT ?config (COUNT(?ref) AS ?positiveCases) (SUM(?fe) AS ?sameFeature) (COUNT(?va) AS ?sharedVariable)
+       (COUNT(?ob) AS ?sharedObservation) (SUM(?tL) AS ?tiedL) (SUM(?tX) AS ?tiedX) WHERE {
+  { SELECT ?config ?ref (MAX(?fe1) AS ?fe) (IF(COUNT(DISTINCT ?iL) > 1, 1, 0) AS ?tL)
+           (IF(COUNT(DISTINCT ?iX) > 1, 1, 0) AS ?tX) WHERE {
+      { SELECT ?rL ?rX ?config WHERE {
+          ?rL dcterms:identifier ?idL . FILTER(CONTAINS(?idL, "-logistic-"))
+          BIND(REPLACE(?idL, "-logistic-", "-") AS ?config)
+          ?rX dcterms:identifier ?idX . FILTER(?idX = REPLACE(?idL, "-logistic-", "-xgboost-")) } }
+      { SELECT (?r AS ?rL) ?ref (?i AS ?iL) (?g AS ?gL) WHERE {
+          { SELECT ?r ?ref (MAX(ABS(?c)) AS ?m) WHERE {
+              ?f prov:wasGeneratedBy ?r ; xai:actualValue 1 ; mfao:referenceTime ?ref .
+              ?i0 xai:influences ?f ; xai:contributionValue ?c . } GROUP BY ?r ?ref }
+          ?f2 prov:wasGeneratedBy ?r ; mfao:referenceTime ?ref .
+          ?i xai:influences ?f2 ; xai:contributionValue ?c2 ; xai:featureName ?g . FILTER(ABS(?c2) = ?m) } }
+      { SELECT (?r AS ?rX) ?ref (?i AS ?iX) (?g AS ?gX) WHERE {
+          { SELECT ?r ?ref (MAX(ABS(?c)) AS ?m) WHERE {
+              ?f prov:wasGeneratedBy ?r ; xai:actualValue 1 ; mfao:referenceTime ?ref .
+              ?i0 xai:influences ?f ; xai:contributionValue ?c . } GROUP BY ?r ?ref }
+          ?f2 prov:wasGeneratedBy ?r ; mfao:referenceTime ?ref .
+          ?i xai:influences ?f2 ; xai:contributionValue ?c2 ; xai:featureName ?g . FILTER(ABS(?c2) = ?m) } }
+      BIND(IF(?gL = ?gX, 1, 0) AS ?fe1)
+    } GROUP BY ?config ?ref }
+  OPTIONAL { SELECT DISTINCT ?config ?ref (1 AS ?va) WHERE {
+      { SELECT ?rL ?rX ?config WHERE {
+          ?rL dcterms:identifier ?idL . FILTER(CONTAINS(?idL, "-logistic-"))
+          BIND(REPLACE(?idL, "-logistic-", "-") AS ?config)
+          ?rX dcterms:identifier ?idX . FILTER(?idX = REPLACE(?idL, "-logistic-", "-xgboost-")) } }
+      { SELECT (?r AS ?rL) ?ref ?v WHERE {
+          { SELECT ?r ?ref (MAX(ABS(?c)) AS ?m) WHERE {
+              ?f prov:wasGeneratedBy ?r ; xai:actualValue 1 ; mfao:referenceTime ?ref .
+              ?i0 xai:influences ?f ; xai:contributionValue ?c . } GROUP BY ?r ?ref }
+          ?f2 prov:wasGeneratedBy ?r ; mfao:referenceTime ?ref .
+          ?i xai:influences ?f2 ; xai:contributionValue ?c2 ; xai:hasFeature ?v . FILTER(ABS(?c2) = ?m) } }
+      { SELECT (?r AS ?rX) ?ref ?v WHERE {
+          { SELECT ?r ?ref (MAX(ABS(?c)) AS ?m) WHERE {
+              ?f prov:wasGeneratedBy ?r ; xai:actualValue 1 ; mfao:referenceTime ?ref .
+              ?i0 xai:influences ?f ; xai:contributionValue ?c . } GROUP BY ?r ?ref }
+          ?f2 prov:wasGeneratedBy ?r ; mfao:referenceTime ?ref .
+          ?i xai:influences ?f2 ; xai:contributionValue ?c2 ; xai:hasFeature ?v . FILTER(ABS(?c2) = ?m) } }
+    } }
+  OPTIONAL { SELECT DISTINCT ?config ?ref (1 AS ?ob) WHERE {
+      { SELECT ?rL ?rX ?config WHERE {
+          ?rL dcterms:identifier ?idL . FILTER(CONTAINS(?idL, "-logistic-"))
+          BIND(REPLACE(?idL, "-logistic-", "-") AS ?config)
+          ?rX dcterms:identifier ?idX . FILTER(?idX = REPLACE(?idL, "-logistic-", "-xgboost-")) } }
+      { SELECT (?r AS ?rL) ?ref ?o WHERE {
+          { SELECT ?r ?ref (MAX(ABS(?c)) AS ?m) WHERE {
+              ?f prov:wasGeneratedBy ?r ; xai:actualValue 1 ; mfao:referenceTime ?ref .
+              ?i0 xai:influences ?f ; xai:contributionValue ?c . } GROUP BY ?r ?ref }
+          ?f2 prov:wasGeneratedBy ?r ; mfao:referenceTime ?ref .
+          ?i xai:influences ?f2 ; xai:contributionValue ?c2 ; xai:refersToObservation ?o . FILTER(ABS(?c2) = ?m) } }
+      { SELECT (?r AS ?rX) ?ref ?o WHERE {
+          { SELECT ?r ?ref (MAX(ABS(?c)) AS ?m) WHERE {
+              ?f prov:wasGeneratedBy ?r ; xai:actualValue 1 ; mfao:referenceTime ?ref .
+              ?i0 xai:influences ?f ; xai:contributionValue ?c . } GROUP BY ?r ?ref }
+          ?f2 prov:wasGeneratedBy ?r ; mfao:referenceTime ?ref .
+          ?i xai:influences ?f2 ; xai:contributionValue ?c2 ; xai:refersToObservation ?o . FILTER(ABS(?c2) = ?m) } }
+    } }
+} GROUP BY ?config ORDER BY ?config

@@ -1,0 +1,18 @@
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX geosparql: <http://www.opengis.net/ont/geosparql#>
+PREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+# D10 Which values at Mesochorio on 2023-06-02 20:50 were computed rather than measured, and from which readings?
+SELECT ?derived ?prop ?value ?source ?sourceProp ?sourceValue WHERE {
+  ?derived sosa:phenomenonTime <https://w3id.org/twinodis/data/mesochorio/t_20230602T2050> ;
+           sosa:observedProperty ?prop ; sosa:hasSimpleResult ?value ; prov:wasDerivedFrom ?source .
+  ?source sosa:observedProperty ?sourceProp ; sosa:hasSimpleResult ?sourceValue .
+}

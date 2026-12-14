@@ -1,0 +1,223 @@
+{
+ "facts": {
+  "records": 2424,
+  "observations": 16968,
+  "quality_annotations": 1,
+  "masked_sources": 8,
+  "triples": 510047,
+  "runs": 4,
+  "forecasts": 3320,
+  "attributions": 33200,
+  "observation_links": 29880,
+  "unlinked": 6640,
+  "lead_differs": 10,
+  "ambiguous_time": 0,
+  "masked_links": 8,
+  "with_margin": 3320
+ },
+ "answers": {
+  "S1": [
+   {
+    "run": "demo-precip-k1-logistic-combined",
+    "forecasts": 837,
+    "forecastsAffected": 6,
+    "lagAttributionsAffected": 15
+   },
+   {
+    "run": "demo-precip-k1-xgboost-combined",
+    "forecasts": 837,
+    "forecastsAffected": 6,
+    "lagAttributionsAffected": 15
+   },
+   {
+    "run": "demo-precip-k6-logistic-combined",
+    "forecasts": 823,
+    "forecastsAffected": 6,
+    "lagAttributionsAffected": 15
+   },
+   {
+    "run": "demo-precip-k6-xgboost-combined",
+    "forecasts": 823,
+    "forecastsAffected": 6,
+    "lagAttributionsAffected": 15
+   }
+  ],
+  "S2": [
+   {
+    "run": "demo-precip-k1-logistic-combined",
+    "variable": "https://w3id.org/twinodis/mfao#PrecipitationRate",
+    "forecastsTouching": 1,
+    "forecastsTop3": 0,
+    "bestRank": 5
+   },
+   {
+    "run": "demo-precip-k1-xgboost-combined",
+    "variable": "https://w3id.org/twinodis/mfao#PrecipitationRate",
+    "forecastsTouching": 1,
+    "forecastsTop3": 1,
+    "bestRank": 3
+   },
+   {
+    "run": "demo-precip-k6-logistic-combined",
+    "variable": "https://w3id.org/twinodis/mfao#PrecipitationRate",
+    "forecastsTouching": 1,
+    "forecastsTop3": 0,
+    "bestRank": 8
+   },
+   {
+    "run": "demo-precip-k6-xgboost-combined",
+    "variable": "https://w3id.org/twinodis/mfao#PrecipitationRate",
+    "forecastsTouching": 1,
+    "forecastsTop3": 0,
+    "bestRank": 5
+   }
+  ],
+  "S3": [
+   {
+    "config": "demo-precip-k1-combined",
+    "positiveCases": 140,
+    "sameFeature": 66,
+    "sharedVariable": 80,
+    "sharedObservation": 80,
+    "tiedL": 0,
+    "tiedX": 0
+   },
+   {
+    "config": "demo-precip-k6-combined",
+    "positiveCases": 138,
+    "sameFeature": 26,
+    "sharedVariable": 15,
+    "sharedObservation": 15,
+    "tiedL": 0,
+    "tiedX": 0
+   }
+  ],
+  "S3b": [
+   {
+    "run": "demo-precip-k1-logistic-combined",
+    "feature": "humidity_tendency",
+    "cases": 7
+   },
+   {
+    "run": "demo-precip-k1-logistic-combined",
+    "feature": "out_hum",
+    "cases": 9
+   },
+   {
+    "run": "demo-precip-k1-logistic-combined",
+    "feature": "rain",
+    "cases": 65
+   },
+   {
+    "run": "demo-precip-k1-logistic-combined",
+    "feature": "recent_rain_flag",
+    "cases": 57
+   },
+   {
+    "run": "demo-precip-k1-logistic-combined",
+    "feature": "temp_out_lag1",
+    "cases": 2
+   },
+   {
+    "run": "demo-precip-k1-xgboost-combined",
+    "feature": "bar",
+    "cases": 8
+   },
+   {
+    "run": "demo-precip-k1-xgboost-combined",
+    "feature": "humidity_tendency",
+    "cases": 3
+   },
+   {
+    "run": "demo-precip-k1-xgboost-combined",
+    "feature": "rain",
+    "cases": 116
+   },
+   {
+    "run": "demo-precip-k1-xgboost-combined",
+    "feature": "rain_rate_lag1",
+    "cases": 13
+   },
+   {
+    "run": "demo-precip-k6-logistic-combined",
+    "feature": "bar",
+    "cases": 7
+   },
+   {
+    "run": "demo-precip-k6-logistic-combined",
+    "feature": "hour_cos",
+    "cases": 25
+   },
+   {
+    "run": "demo-precip-k6-logistic-combined",
+    "feature": "hour_sin",
+    "cases": 15
+   },
+   {
+    "run": "demo-precip-k6-logistic-combined",
+    "feature": "out_hum",
+    "cases": 9
+   },
+   {
+    "run": "demo-precip-k6-logistic-combined",
+    "feature": "rain",
+    "cases": 12
+   },
+   {
+    "run": "demo-precip-k6-logistic-combined",
+    "feature": "recent_rain_flag",
+    "cases": 63
+   },
+   {
+    "run": "demo-precip-k6-logistic-combined",
+    "feature": "temp_out_lag1",
+    "cases": 7
+   },
+   {
+    "run": "demo-precip-k6-xgboost-combined",
+    "feature": "bar",
+    "cases": 26
+   },
+   {
+    "run": "demo-precip-k6-xgboost-combined",
+    "feature": "hour_cos",
+    "cases": 56
+   },
+   {
+    "run": "demo-precip-k6-xgboost-combined",
+    "feature": "hour_sin",
+    "cases": 2
+   },
+   {
+    "run": "demo-precip-k6-xgboost-combined",
+    "feature": "humidity_tendency",
+    "cases": 1
+   },
+   {
+    "run": "demo-precip-k6-xgboost-combined",
+    "feature": "out_hum",
+    "cases": 3
+   },
+   {
+    "run": "demo-precip-k6-xgboost-combined",
+    "feature": "rain",
+    "cases": 45
+   },
+   {
+    "run": "demo-precip-k6-xgboost-combined",
+    "feature": "rain_rate_lag1",
+    "cases": 3
+   },
+   {
+    "run": "demo-precip-k6-xgboost-combined",
+    "feature": "temp_out_lag1",
+    "cases": 1
+   },
+   {
+    "run": "demo-precip-k6-xgboost-combined",
+    "feature": "wind_speed_lag2",
+    "cases": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,23 @@
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+PREFIX time: <http://www.w3.org/2006/time#>
+# D12b For how many positive forecast cases of the 2023 test period (precipitation, 10 min ahead) do the inputs
+# dominating the logistic and the XGBoost prediction share a physical variable
+# (xai:hasFeature, i.e. the station variables the features are computed from)?
+# "Dominated" = largest absolute attribution (logit contribution / TreeSHAP value).
+SELECT (COUNT(DISTINCT ?ref) AS ?eventsSharingAVariable) WHERE {
+  { SELECT ?ref (MAX(ABS(?c)) AS ?mL) WHERE {
+      ?cL prov:wasGeneratedBy <https://w3id.org/twinodis/data/xai/e046-precip-k1-logistic-combined/run> ;
+          xai:actualValue 1 ; mfao:referenceTime ?ref .
+      ?iL xai:influences ?cL ; xai:contributionValue ?c . } GROUP BY ?ref }
+  { SELECT ?ref (MAX(ABS(?d)) AS ?mX) WHERE {
+      ?cX prov:wasGeneratedBy <https://w3id.org/twinodis/data/xai/e046-precip-k1-xgboost-combined/run> ;
+          xai:actualValue 1 ; mfao:referenceTime ?ref .
+      ?iX xai:influences ?cX ; xai:contributionValue ?d . } GROUP BY ?ref }
+  ?cL2 prov:wasGeneratedBy <https://w3id.org/twinodis/data/xai/e046-precip-k1-logistic-combined/run> ; mfao:referenceTime ?ref .
+  ?iL2 xai:influences ?cL2 ; xai:contributionValue ?c2 ; xai:hasFeature ?v . FILTER(ABS(?c2) = ?mL)
+  ?cX2 prov:wasGeneratedBy <https://w3id.org/twinodis/data/xai/e046-precip-k1-xgboost-combined/run> ; mfao:referenceTime ?ref .
+  ?iX2 xai:influences ?cX2 ; xai:contributionValue ?d2 ; xai:hasFeature ?v . FILTER(ABS(?d2) = ?mX)
+}

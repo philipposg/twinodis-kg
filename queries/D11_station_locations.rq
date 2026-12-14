@@ -1,0 +1,20 @@
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX geosparql: <http://www.opengis.net/ont/geosparql#>
+PREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>
+PREFIX mfao: <https://w3id.org/twinodis/mfao#>
+PREFIX xai: <https://w3id.org/twinodis/xai#>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+# D11 Where are the stations, how high, how often do they log, and how reliable is the location?
+SELECT ?station ?label ?wkt ?alt ?interval ?note WHERE {
+  ?station a mfao:WeatherStation ; rdfs:label ?label ; sosa:hosts ?sensor .
+  OPTIONAL { ?station geosparql:hasGeometry/geosparql:asWKT ?wkt }
+  OPTIONAL { ?station geo:alt ?alt }
+  OPTIONAL { ?sensor mfao:loggingInterval ?interval }
+  OPTIONAL { ?station rdfs:comment ?note }
+} ORDER BY ?label
