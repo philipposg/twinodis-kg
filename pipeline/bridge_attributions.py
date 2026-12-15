@@ -1,4 +1,4 @@
-"""Lift attribution exports (format twinodis-attributions/1) into xai:FeatureInfluence triples.
+"""Lift attribution exports (format mfao-attributions/1) into xai:FeatureInfluence triples.
 
 Each file is one run (model x task x horizon). Every IRI is a
 function of the run id, the reference time and the feature name, so re-lifting the same export gives
@@ -35,9 +35,9 @@ import pandas as pd
 from station_lifting import (STATION, add_out_dir_arg, ambiguous_local, decimal_lexical, file_md5, instant_iri, iri_ref, lit,
                              load_station_config, local_offsets, observation_iri, out_path, xsd_timestamps)
 
-FORMAT = "twinodis-attributions/1"
+FORMAT = "mfao-attributions/1"
 XAI_DATA = "https://w3id.org/twinodis/data/xai/"
-DEFAULT_DECIMALS = 9  # format twinodis-attributions/1: the exporter rounds contributions, scores and base values to 9
+DEFAULT_DECIMALS = 9  # format mfao-attributions/1: the exporter rounds contributions, scores and base values to 9
 RUN_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 PREFIXES = """@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .

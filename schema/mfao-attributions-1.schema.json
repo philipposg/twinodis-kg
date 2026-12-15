@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://w3id.org/twinodis/schema/twinodis-attributions-1.schema.json",
-  "title": "twinodis-attributions/1",
+  "$id": "https://w3id.org/twinodis/schema/mfao-attributions-1.schema.json",
+  "title": "mfao-attributions/1",
   "description": "Per-prediction feature attributions of one model run (one model, one task, one horizon), as written by pipeline/export_attributions.py and demo/run_demo.py and lifted by pipeline/bridge_attributions.py. Required fields are those the bridge reads; times are naive local logger timestamps. Checks that need the station configuration (known source columns) or the whole file (unique reference times, unique features per case, additivity) are done by bridge_attributions.check and SHACL, not here.",
   "type": "object",
   "required": ["format", "run", "method", "cases"],
   "properties": {
-    "format": {"const": "twinodis-attributions/1"},
+    "format": {"const": "mfao-attributions/1"},
     "run": {"$ref": "#/$defs/run"},
     "method": {"$ref": "#/$defs/method"},
     "cases": {"type": "array", "items": {"$ref": "#/$defs/case"}}

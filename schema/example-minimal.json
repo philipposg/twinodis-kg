@@ -1,5 +1,5 @@
 {
-  "format": "twinodis-attributions/1",
+  "format": "mfao-attributions/1",
   "run": {
     "id": "example-precip-k1-logistic",
     "station": "demo",

@@ -1,4 +1,4 @@
-"""Validate twinodis-attributions/1 exports against schema/twinodis-attributions-1.schema.json (JSON Schema 2020-12).
+"""Validate mfao-attributions/1 exports against schema/mfao-attributions-1.schema.json (JSON Schema 2020-12).
 
     python checks/validate_exports.py out/*.json         # exit 0: every file validates
 
@@ -13,7 +13,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMA = ROOT / "schema" / "twinodis-attributions-1.schema.json"
+SCHEMA = ROOT / "schema" / "mfao-attributions-1.schema.json"
 EXAMPLE = ROOT / "schema" / "example-minimal.json"
 
 

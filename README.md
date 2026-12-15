@@ -27,7 +27,7 @@ The `mfao#` and `xai#` terms are defined in one document, `ontology/meteorology_
 | `queries/` | competency and signature queries (`.rq`) with their descriptions; the question list is `queries/COMPETENCY_QUESTIONS.md` |
 | `pipeline/` | station lifting, attribution export and lifting, validation, SPARQL endpoint, benchmarks |
 | `demo/`, `tests/` | synthetic demo and its test |
-| `schema/` | JSON Schema (2020-12) of the attribution export format `twinodis-attributions/1`, with a minimal example |
+| `schema/` | JSON Schema (2020-12) of the attribution export format `mfao-attributions/1`, with a minimal example |
 | `checks/` | CI checks: export schema, SHACL on the demo output with a broken variant, OWL reasoner |
 | `docs/` | ontology quality checks (FOOPS!, OOPS!), input checksums, local SPARQL endpoint (`docs/ENDPOINT.md`) |
 | `w3id/` | `.htaccess` and README for `https://w3id.org/twinodis/` |
@@ -56,7 +56,7 @@ python pipeline/validate_kg.py out/*.ttl
 The CI workflow (`.github/workflows/ci.yml`) also runs these checks on the demo output:
 
 ```bash
-python checks/validate_exports.py out/*.json   # exports against schema/twinodis-attributions-1.schema.json
+python checks/validate_exports.py out/*.json   # exports against schema/mfao-attributions-1.schema.json
 python checks/shacl_demo.py out                # SHACL on a slice; a broken variant must not conform
 python checks/reasoner_check.py                # HermiT (owlready2, needs Java): consistency, unsatisfiable classes
 ```

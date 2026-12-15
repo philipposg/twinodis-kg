@@ -1,4 +1,4 @@
-"""Export per-prediction attributions of a strict-harness run in twinodis-attributions/1.
+"""Export per-prediction attributions of a strict-harness run in mfao-attributions/1.
 
 The command-line run needs the TwinODIS forecasting harness and the station data, neither of which
 is part of this release; the attribution code (contributions, sources_of) is used by demo/run_demo.py
@@ -209,7 +209,7 @@ def main():
                           "margin": round(float(logit[n]), DECIMALS), "attributions": attributions})
         run_id = f"e046-{a.task}-k{a.horizon}-{name}-{a.features}" + ("" if a.cases == "all" else "-sample")
         export = {
-            "format": "twinodis-attributions/1",
+            "format": "mfao-attributions/1",
             "run": {"id": run_id, "experiment": "E046", "script": "scripts/e046_horizon.py",
                     "git_sha": metrics["meta"]["git_sha"], "scripts_dirty": metrics["meta"]["scripts_dirty"],
                     "data_md5": h.DATA_MD5, "source_file": h.SOURCE, "station": "mesochorio",

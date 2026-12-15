@@ -14,7 +14,7 @@ What it does:
 2. Builds features of every kind the exporter knows: plain and lagged readings, derived ones (recent_rain_flag,
    humidity_tendency), calendar ones (hour_sin, hour_cos; no source), and fits both models (logistic regression,
    XGBoost) for "rain in the label record" at horizons 1 and 6.
-3. Writes twinodis-attributions/1 exports with the exporter's own attribution code (pipeline/export_attributions.py:
+3. Writes mfao-attributions/1 exports with the exporter's own attribution code (pipeline/export_attributions.py:
    contributions, sources_of), lifts the station with station_lifting.lift_station_frame and the exports with
    bridge_attributions.lift, loads everything into an in-memory Oxigraph store and runs the signature CQs S1, S2, S3,
    S3b (queries/).
@@ -184,7 +184,7 @@ def exports(df: pd.DataFrame, data_md5: str, out: Path, station: str = STATION, 
                               "attributions": atts})
             assert all(pd.Timestamp(s["time"]) in times for cs in cases for a in cs["attributions"] for s in a["sources"])
             run_id = f"{station}-precip-k{k}-{model}-combined"
-            ex = {"format": "twinodis-attributions/1",
+            ex = {"format": "mfao-attributions/1",
                   "run": {"id": run_id, "station": station, "experiment": experiment, "model": model, "task": "precip",
                           "horizon_steps": k, "feature_set": "combined", "info_set": station,
                           "script": script, "data_md5": data_md5, "label_rule": LABEL_RULE,

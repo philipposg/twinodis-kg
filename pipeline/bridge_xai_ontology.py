@@ -45,7 +45,7 @@ def split_lag(feature: str) -> tuple[str, int]:
 
 
 def to_export(data: dict, metrics_json_path: Path) -> dict:
-    """E013 metrics.json -> twinodis-attributions/1."""
+    """E013 metrics.json -> mfao-attributions/1."""
     station = load_clean_station(data["source_file"]).sort_values("timestamp").reset_index(drop=True)
     if len(station) != data["cleaning_report"]["rows_after_cleaning"]:
         raise SystemExit(f"CSV has {len(station)} rows, E013 had {data['cleaning_report']['rows_after_cleaning']}")
@@ -72,7 +72,7 @@ def to_export(data: dict, metrics_json_path: Path) -> dict:
                           "score": inst["score"], "predicted": inst["predicted"], "actual": inst["actual"],
                           "selection": case_type, "attributions": attributions})
     return {
-        "format": "twinodis-attributions/1",
+        "format": "mfao-attributions/1",
         "run": {"id": "e013", "experiment": "E013", "script": SCRIPT, "data_md5": CLEAN_CSV_MD5,
                 "source_file": data["source_file"], "station": STATION_ID, "task": "precip",
                 "target": "rain_rate > 0 on the next record", "horizon_steps": 1,

@@ -17,7 +17,7 @@ The fixture covers:
 
 The script runs this pipeline:
 
-    generate → lift station (SOSA + DQV) → export attributions (twinodis-attributions/1) → lift layers
+    generate → lift station (SOSA + DQV) → export attributions (mfao-attributions/1) → lift layers
     → Oxigraph in memory → signature CQs S1, S2, S3, S3b
 
 It checks three things:
