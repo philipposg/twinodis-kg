@@ -10,7 +10,7 @@ PREFIX mfao: <https://w3id.org/twinodis/mfao#>
 PREFIX xai: <https://w3id.org/twinodis/xai#>
 PREFIX dqv: <http://www.w3.org/ns/dqv#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
-# D9 For the forecast issued at 2023-06-02 21:00, which readings (time, value, unit) did the model use, and how much did each contribute?
+# D3 For the forecast issued at 2023-06-02 21:00, which readings (time, value, unit) did the model use, and how much did each contribute?
 SELECT ?feature ?lag ?readAt ?value ?unit ?contribution WHERE {
   ?case a mfao:MeteorologicalForecast ; mfao:referenceTime/time:inXSDDateTimeStamp ?ref .
   FILTER(STR(?ref) = "2023-06-02T21:00:00+03:00")

@@ -68,7 +68,7 @@ See `demo/README.md` for what the fixture covers.
 
 `pipeline/dwd_station.py` builds the open-data instance: DWD station 01580 (Geisenheim), calendar year 2023, trained on
 January to September and tested on October to December. It downloads three 10-minute products from the DWD Climate Data
-Center, lifts the station and the attributions, and compares S1-S3b and D7-D12b with pandas.
+Center, lifts the station and the attributions, and compares S1-S3b and D1-D6b with pandas.
 
 ```bash
 python pipeline/dwd_station.py --raw dwd_raw --out dwd_out

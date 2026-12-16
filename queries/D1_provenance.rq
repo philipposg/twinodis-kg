@@ -10,7 +10,7 @@ PREFIX mfao: <https://w3id.org/twinodis/mfao#>
 PREFIX xai: <https://w3id.org/twinodis/xai#>
 PREFIX dqv: <http://www.w3.org/ns/dqv#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
-# D7 For each explained forecast: which run produced it, with which script, from which input file (checksum)?
+# D1 For each explained forecast: which run produced it, with which script, from which input file (checksum)?
 SELECT ?case ?run ?script ?input ?checksum WHERE {
   ?case a mfao:MeteorologicalForecast ; prov:wasGeneratedBy ?run .
   ?run prov:wasAssociatedWith/rdfs:label ?script ; prov:used ?data .

@@ -10,9 +10,11 @@ PREFIX mfao: <https://w3id.org/twinodis/mfao#>
 PREFIX xai: <https://w3id.org/twinodis/xai#>
 PREFIX dqv: <http://www.w3.org/ns/dqv#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
-# D10 Which values at Mesochorio on 2023-06-02 20:50 were computed rather than measured, and from which readings?
-SELECT ?derived ?prop ?value ?source ?sourceProp ?sourceValue WHERE {
-  ?derived sosa:phenomenonTime <https://w3id.org/twinodis/data/mesochorio/t_20230602T2050> ;
-           sosa:observedProperty ?prop ; sosa:hasSimpleResult ?value ; prov:wasDerivedFrom ?source .
-  ?source sosa:observedProperty ?sourceProp ; sosa:hasSimpleResult ?sourceValue .
-}
+# D5 Where are the stations, how high, how often do they log, and how reliable is the location?
+SELECT ?station ?label ?wkt ?alt ?interval ?note WHERE {
+  ?station a mfao:WeatherStation ; rdfs:label ?label ; sosa:hosts ?sensor .
+  OPTIONAL { ?station geosparql:hasGeometry/geosparql:asWKT ?wkt }
+  OPTIONAL { ?station geo:alt ?alt }
+  OPTIONAL { ?sensor mfao:loggingInterval ?interval }
+  OPTIONAL { ?station rdfs:comment ?note }
+} ORDER BY ?label

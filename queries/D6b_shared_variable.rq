@@ -3,7 +3,7 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX mfao: <https://w3id.org/twinodis/mfao#>
 PREFIX xai: <https://w3id.org/twinodis/xai#>
 PREFIX time: <http://www.w3.org/2006/time#>
-# D12b For how many positive forecast cases of the 2023 test period (precipitation, 10 min ahead) do the inputs
+# D6b For how many positive forecast cases of the 2023 test period (precipitation, 10 min ahead) do the inputs
 # dominating the logistic and the XGBoost prediction share a physical variable
 # (xai:hasFeature, i.e. the station variables the features are computed from)?
 # "Dominated" = largest absolute attribution (logit contribution / TreeSHAP value).

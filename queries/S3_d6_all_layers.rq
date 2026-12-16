@@ -2,7 +2,7 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX mfao: <https://w3id.org/twinodis/mfao#>
 PREFIX xai: <https://w3id.org/twinodis/xai#>
-# S3 (D12 over all layers and horizons) For the positive forecast cases (xai:actualValue 1) of every task and
+# S3 (D6 over all layers and horizons) For the positive forecast cases (xai:actualValue 1) of every task and
 # horizon, does the input dominating the logistic prediction agree with the one dominating XGBoost's, at three
 # levels: the same feature, a shared physical variable (xai:hasFeature), a shared source observation
 # (xai:refersToObservation)? "Dominating" = largest |contribution|. Ties at the top are kept: a case agrees at a

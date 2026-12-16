@@ -1,6 +1,6 @@
 # SPARQL Competency Queries
 
-**Developer-written** (not collected from end users; the question list for D7-D12 and the signature questions S1-S3 is described in the paper; the `.rq` files in this folder hold the queries). This document provides a list of SPARQL queries, ranging from simple to complex, that cover different facets of the underlying Twinodis Knowledge Graph. These can be used as templates by end-users to explore the data and write their own queries.
+**Developer-written** (not collected from end users; the question list for D1-D6 and the signature questions S1-S3 is described in the paper; the `.rq` files in this folder hold the queries). This document provides a list of SPARQL queries, ranging from simple to complex, that cover different facets of the underlying Twinodis Knowledge Graph. These can be used as templates by end-users to explore the data and write their own queries.
 
 ## Query 1: Simple Direct Data Retrieval
 **Goal:** Retrieve a direct list of a particular type of data (in this case, Agricultural Impact events representing harvests).

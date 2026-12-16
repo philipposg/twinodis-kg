@@ -2,8 +2,8 @@
 
   S1 gap-lag ages     queries/S1_gap_lag_ages.rq     lag inputs whose source reading is older than the nominal 10*L min
   S2 flagged top-3    queries/S2_flagged_top3.rq     forecasts with a DQV-flagged reading among their top-3 inputs
-  S3 D12, all layers  queries/S3_d12_all_layers.rq   logistic vs XGBoost dominant input on positive cases, 3 levels
-  S3b marginals       queries/S3b_d12_marginals.rq   per-run dominant-feature counts -> chance baselines for S3
+  S3 D6, all layers  queries/S3_d6_all_layers.rq   logistic vs XGBoost dominant input on positive cases, 3 levels
+  S3b marginals       queries/S3b_d6_marginals.rq   per-run dominant-feature counts -> chance baselines for S3
 
 The pandas side reads only the attribution exports (kg_build/exports/e046-*-combined.json) and the cleaned CSV
 (Mesochorio rows: timestamps and the rain-rate rule for the flags). It does not read the RDF, does not use
@@ -49,7 +49,7 @@ CSV = ROOT / "outputs" / "weather_clean_full.csv"
 OBS_TTL = ROOT / "kg_build" / "mesochorio_mapped_full.ttl"
 QUALITY_TTL = ROOT / "kg_build" / "mesochorio_mapped_full_quality.ttl"
 QUERIES = {k: ROOT / "queries" / f for k, f in [("S1", "S1_gap_lag_ages.rq"), ("S2", "S2_flagged_top3.rq"),
-                                               ("S3", "S3_d12_all_layers.rq"), ("S3b", "S3b_d12_marginals.rq")]}
+                                               ("S3", "S3_d6_all_layers.rq"), ("S3b", "S3b_d6_marginals.rq")]}
 MESOCHORIO = "ΜΕΣΟΧΩΡΙΟ_ALL_YEARS.xlsx"
 SPIKE = STATION.get("quality", {}).get("rain_rate_spike", float("inf"))  # mm/h; the Crete quality rule
 MFAO = "https://w3id.org/twinodis/mfao#"

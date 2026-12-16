@@ -8,8 +8,8 @@ PREFIX dqv: <http://www.w3.org/ns/dqv#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
 # OXIGRAPH-ONLY WORKAROUND: on QLever this gives a different answer (55 / 250 instead of 57 / 252),
 # because the sort key uses STR() of a number, whose text form differs between engines. The canonical
-# query is ../D12_model_disagreement.rq (resp. ../D12b_shared_variable.rq).
-# D12 rewritten: one pass per model computes, per positive-case reference time, the dominant feature directly
+# query is ../D6_model_disagreement.rq (resp. ../D6b_shared_variable.rq).
+# D6 rewritten: one pass per model computes, per positive-case reference time, the dominant feature directly
 # (attribution with the largest |contribution|), then the two passes are joined on the reference time.
 # Sort key "<10000 + |contribution|>#<feature>": "#" sorts below "." and the digits, so a zero
 # contribution ("10000#f") ranks below "10000.3#g" (with "|" as separator a zero wrongly won: 8 cases).

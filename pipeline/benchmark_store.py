@@ -94,8 +94,8 @@ SELECT DISTINCT ?case WHERE {{
   ?inf prov:wasGeneratedBy <{E046}run> ; xai:influences ?case ; xai:refersToObservation ?obs .
   ?obs dqv:hasQualityAnnotation ?q .
 }} ORDER BY ?case""",
-    "D12 dominant input per 2023 rain event, logistic vs XGBoost": (HERE.parent / "queries" / "D12_model_disagreement.rq").read_text(encoding="utf-8"),
-    "D12b rain events whose dominant inputs share a physical variable": (HERE.parent / "queries" / "D12b_shared_variable.rq").read_text(encoding="utf-8"),
+    "D6 dominant input per 2023 rain event, logistic vs XGBoost": (HERE.parent / "queries" / "D6_model_disagreement.rq").read_text(encoding="utf-8"),
+    "D6b rain events whose dominant inputs share a physical variable": (HERE.parent / "queries" / "D6b_shared_variable.rq").read_text(encoding="utf-8"),
     "S5 all readings at one instant (point lookup)": P + """
 SELECT ?prop ?value WHERE {
   ?o sosa:phenomenonTime <https://w3id.org/twinodis/data/mesochorio/t_20230602T2050> ;

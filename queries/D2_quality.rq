@@ -10,11 +10,9 @@ PREFIX mfao: <https://w3id.org/twinodis/mfao#>
 PREFIX xai: <https://w3id.org/twinodis/xai#>
 PREFIX dqv: <http://www.w3.org/ns/dqv#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
-# D11 Where are the stations, how high, how often do they log, and how reliable is the location?
-SELECT ?station ?label ?wkt ?alt ?interval ?note WHERE {
-  ?station a mfao:WeatherStation ; rdfs:label ?label ; sosa:hosts ?sensor .
-  OPTIONAL { ?station geosparql:hasGeometry/geosparql:asWKT ?wkt }
-  OPTIONAL { ?station geo:alt ?alt }
-  OPTIONAL { ?sensor mfao:loggingInterval ?interval }
-  OPTIONAL { ?station rdfs:comment ?note }
-} ORDER BY ?label
+# D2 Which explanations rest on a station reading that carries a data-quality annotation?
+SELECT ?case ?feature ?contribution ?value ?note WHERE {
+  ?inf xai:influences ?case ; xai:featureName ?feature ; xai:contributionValue ?contribution ;
+       xai:refersToObservation ?obs .
+  ?obs sosa:hasSimpleResult ?value ; dqv:hasQualityAnnotation/oa:bodyValue ?note .
+} ORDER BY DESC(?contribution)

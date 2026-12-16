@@ -10,9 +10,9 @@ PREFIX mfao: <https://w3id.org/twinodis/mfao#>
 PREFIX xai: <https://w3id.org/twinodis/xai#>
 PREFIX dqv: <http://www.w3.org/ns/dqv#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
-# D8 Which explanations rest on a station reading that carries a data-quality annotation?
-SELECT ?case ?feature ?contribution ?value ?note WHERE {
-  ?inf xai:influences ?case ; xai:featureName ?feature ; xai:contributionValue ?contribution ;
-       xai:refersToObservation ?obs .
-  ?obs sosa:hasSimpleResult ?value ; dqv:hasQualityAnnotation/oa:bodyValue ?note .
-} ORDER BY DESC(?contribution)
+# D4 Which values at Mesochorio on 2023-06-02 20:50 were computed rather than measured, and from which readings?
+SELECT ?derived ?prop ?value ?source ?sourceProp ?sourceValue WHERE {
+  ?derived sosa:phenomenonTime <https://w3id.org/twinodis/data/mesochorio/t_20230602T2050> ;
+           sosa:observedProperty ?prop ; sosa:hasSimpleResult ?value ; prov:wasDerivedFrom ?source .
+  ?source sosa:observedProperty ?sourceProp ; sosa:hasSimpleResult ?sourceValue .
+}

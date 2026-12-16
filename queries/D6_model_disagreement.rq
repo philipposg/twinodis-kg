@@ -3,7 +3,7 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX mfao: <https://w3id.org/twinodis/mfao#>
 PREFIX xai: <https://w3id.org/twinodis/xai#>
 PREFIX time: <http://www.w3.org/2006/time#>
-# D12 For every positive forecast case (xai:actualValue 1) of the 2023 test period, 1 Jan to 20 Jun (precipitation, 10 min ahead), which input dominated the
+# D6 For every positive forecast case (xai:actualValue 1) of the 2023 test period, 1 Jan to 20 Jun (precipitation, 10 min ahead), which input dominated the
 # logistic model's prediction and which dominated XGBoost's, at the same reference time?
 # "Dominated" = largest absolute attribution (logit contribution / TreeSHAP value).
 SELECT ?t ?topLogistic ?topXGBoost WHERE {
