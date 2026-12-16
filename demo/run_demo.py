@@ -127,7 +127,9 @@ def frame(df: pd.DataFrame, k: int) -> pd.DataFrame:
     lab = df[["timestamp", "rain"]].rename(columns={"timestamp": "valid_time", "rain": "rain_at_label"})
     d = pd.merge_asof(d.sort_values("target_time"), lab, left_on="target_time", right_on="valid_time",
                       direction="forward", tolerance=pd.Timedelta(minutes=10)).sort_values("timestamp")
-    d = d.dropna(subset=["valid_time"] + [f for f in FEATURES if f != "rain_rate_lag1"]).reset_index(drop=True)
+    d = d.dropna(subset=["valid_time", "rain_at_label"] + [f for f in FEATURES if f != "rain_rate_lag1"])
+    # rain_rate_lag1 may be absent only where the ceiling masked it; a reading the station did not report drops the case
+    d = d[d["rain_rate_lag1"].notna() | d["masked_rr_lag1"]].reset_index(drop=True)
     d["y_event"] = (d["rain_at_label"] > 0).astype(int)
     return d
 
@@ -200,20 +202,37 @@ def exports(df: pd.DataFrame, data_md5: str, out: Path, station: str = STATION, 
 
 # ---------------------------------------------------------------- 3./4. lift, query, compare
 
+def after_outage_flags(df: pd.DataFrame, columns, step: pd.Timedelta = pd.Timedelta(minutes=10)) -> set:
+    """(column, time) of each reading whose slot one step earlier is absent or has no value for that column
+    (the station configuration's quality.after_outage rule, computed here from the frame, not from the RDF).
+    The first record has no earlier slot and is not flagged. `df`: missing values already NaN."""
+    full = df.set_index("timestamp")
+    out = set()
+    for col in columns:
+        present = full[col].dropna().index
+        have = set(present)
+        out |= {(col, t.to_pydatetime()) for t in present if t != full.index[0] and (t - step) not in have}
+    return out
+
+
 def pandas_answers(df: pd.DataFrame, paths: list[Path], station: str = STATION, spike: float | None = sc.SPIKE,
-                   clock: str = "local-eu-dst") -> dict:
+                   clock: str = "local-eu-dst", after_outage: bool = False) -> dict:
     """spike: the station configuration's rain-rate quality threshold (None: the station has no such rule);
-    clock: its time.clock (S1 ages are elapsed UTC minutes)."""
+    clock: its time.clock (S1 ages are elapsed UTC minutes); after_outage: the configuration's post-outage rule
+    (df then holds NaN for missing and implausible values)."""
     times = [t.to_pydatetime() for t in df["timestamp"]]
     position = {t: i for i, t in enumerate(times)}
     flagged = (set() if spike is None else
                {("rain_rate", t.to_pydatetime()) for t in df.loc[df["rain_rate"] > spike, "timestamp"]})
-    out = {"S1": [], "S2": [], "S3": [], "S3b": []}
+    if after_outage:
+        flagged |= after_outage_flags(df, [c for c in df.columns if c != "timestamp"])
+    out = {"S1": [], "S2": [], "S3": [], "S3b": [], "_flagged": flagged, "_runs": {}}
     for k in HORIZONS:
         res = {}
         for model in ("logistic", "xgboost"):
             p = next(p for p in paths if p.name == f"{station}-precip-k{k}-{model}-combined.json")
             res[model] = sc.per_run(sc.load_export(p), times, position, flagged, clock)
+            out["_runs"][(k, model)] = res[model]
             out["S1"].append(res[model]["s1"])
             out["S2"] += res[model]["s2"]
             out["S3b"] += res[model]["s3b"]

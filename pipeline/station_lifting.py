@@ -58,7 +58,7 @@ DATA_BASE = "https://w3id.org/twinodis/data/"
 
 # Station-specific constants (source file and MD5, variables, plausible ranges, clock convention) live in a station
 # configuration file, so that another station (DWD, the synthetic demo) only needs its own file
-#. Format: twinodis-station/1, see stations/crete_davis.json.
+# Format: twinodis-station/1, see stations/crete_davis.json.
 STATIONS_DIR = Path(__file__).resolve().parent / "stations"
 DEFAULT_STATION_CONFIG = STATIONS_DIR / "crete_davis.json"
 STATION_CONFIG_FORMAT = "twinodis-station/1"
@@ -294,6 +294,8 @@ def lift_station_frame(
     var_map, plausible, derived = cfg["variables"], cfg["plausible"], cfg["derived_from"]
     codes = [float(c) for c in cfg.get("missing_values", [])]  # source codes for "no value" (e.g. DWD -999)
     spike = cfg.get("quality", {}).get("rain_rate_spike")  # None: no rain-rate quality rule for this station
+    # after_outage: annotate the first reading of a variable after one or more slots without a lifted value
+    after_outage = bool(cfg.get("quality", {}).get("after_outage"))
     note = cfg.get("quality", {}).get("note", "")
     variables = tuple(variables or var_map)
     unknown = set(variables) - set(var_map)
@@ -370,6 +372,15 @@ def lift_station_frame(
             counts["implausible_values"][v] = int(bad.sum())
             arr[bad] = np.nan
             values[v] = arr
+        prev_ok = {}  # per variable: the slot one logging interval earlier exists and has a lifted value
+        if after_outage:
+            if not interval:
+                raise ValueError(f"{station_id}: after_outage needs a regular logging interval")
+            step = pd.Timedelta(interval)
+            contiguous = np.r_[False, (df["timestamp"].diff().iloc[1:] == step).to_numpy()]
+            for v in variables:
+                prev_ok[v] = contiguous & np.r_[False, ~np.isnan(values[v][:-1])]
+                prev_ok[v][0] = True  # window start: no earlier slot to judge, not an outage
         for i, (key, stamp) in enumerate(zip(keys, stamps)):
             t_id = f"ex:t_{key}"
             f.write(f'{t_id} a time:Instant ;\n'
@@ -391,7 +402,7 @@ def lift_station_frame(
                            if s in values and not np.isnan(values[s][i])]
                 if sources:
                     obs += f' ;\n    prov:wasDerivedFrom {", ".join(sources)}'
-                if spike is not None and var == "rain_rate" and val > spike:
+                if (spike is not None and var == "rain_rate" and val > spike) or (after_outage and not prev_ok[var][i]):
                     flagged.append(f"{station_ns(station_id)}obs_{stem}_{key}")
                 f.write(obs + " .\n\n")
                 counts["observations"] += 1
@@ -416,7 +427,7 @@ def lift_station_frame(
     if skipped:
         print(f"{station_id}: missing values skipped (not lifted): {skipped}")
     if counts["quality_annotations"]:
-        print(f"{station_id}: {counts['quality_annotations']} rain-rate spikes annotated -> {qpath}")
+        print(f"{station_id}: {counts['quality_annotations']} readings annotated by the quality rule -> {qpath}")
     implausible = {k: v for k, v in counts["implausible_values"].items() if v}
     if implausible:
         print(f"{station_id}: implausible values skipped (not lifted; see the configuration's plausible ranges): {implausible}")

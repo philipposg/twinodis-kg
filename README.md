@@ -63,6 +63,19 @@ python checks/reasoner_check.py                # HermiT (owlready2, needs Java):
 
 See `demo/README.md` for what the fixture covers.
 
+## DWD station instance
+
+`pipeline/dwd_station.py` builds the open-data instance: DWD station 01580 (Geisenheim), calendar year 2023, trained on
+January to September and tested on October to December. It downloads three 10-minute products from the DWD Climate Data
+Center, lifts the station and the attributions, and compares S1-S3b and D7-D12b with pandas.
+
+```bash
+python pipeline/dwd_station.py --raw dwd_raw --out dwd_out
+```
+
+Everything specific to the station, including the checksums of the source files, is in
+`pipeline/stations/dwd_01580.json`. Source: Deutscher Wetterdienst, CC BY 4.0.
+
 ## Data not included
 
 The station readings belong to the station owners and are not published here: no station
