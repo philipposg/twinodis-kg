@@ -30,6 +30,7 @@ The `mfao#` and `xai#` terms are defined in one document, `ontology/meteorology_
 | `schema/` | JSON Schema (2020-12) of the attribution export format `mfao-attributions/1`, with a minimal example |
 | `checks/` | CI checks: export schema, SHACL on the demo output with a broken variant, OWL reasoner |
 | `docs/` | ontology quality checks (FOOPS!, OOPS!), input checksums, local SPARQL endpoint (`docs/ENDPOINT.md`) |
+| `metadata/` | DCAT and VoID description of the release |
 | `w3id/` | `.htaccess` and README for `https://w3id.org/twinodis/` |
 
 ## Quick start
@@ -100,7 +101,7 @@ Copyright 2026 Institute of Computer Science, FORTH.
 | Applies to | Licence |
 | :--- | :--- |
 | code: `pipeline/`, `demo/*.py`, `tests/`, `checks/` | Apache License 2.0 (`LICENSE`) |
-| ontology, shapes, queries, documentation and demo data: `ontology/`, `queries/`, `docs/`, `w3id/`, `demo/expected_answers.json`, `schema/`, the Markdown files | CC BY 4.0 (`LICENSE-CC-BY-4.0`) |
+| ontology, shapes, queries, documentation and demo data: `ontology/`, `queries/`, `docs/`, `w3id/`, `demo/expected_answers.json`, `schema/`, `metadata/`, the Markdown files | CC BY 4.0 (`LICENSE-CC-BY-4.0`) |
 
 ## Acknowledgement
 

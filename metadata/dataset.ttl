@@ -1,0 +1,56 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix void: <http://rdfs.org/ns/void#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix : <https://w3id.org/twinodis/data/release/1.6.0#> .
+
+# DCAT and VoID description of release 1.6.0. Triple counts are those of the files in this release and, for the
+# synthetic demo, of the three graphs that demo/run_demo.py generates.
+
+:release a dcat:Dataset, void:Dataset ;
+    dcterms:title "MFAO-XAI release 1.6.0"@en ;
+    dcterms:description "Ontology with XAI module, alignment module, SHACL shapes and a synthetic demo knowledge graph that links forecast attributions to weather observations."@en ;
+    dcterms:issued "2026-12-17"^^xsd:date ;
+    dcterms:creator <https://orcid.org/0000-0002-9539-8749>, <https://orcid.org/0000-0001-6796-1015>,
+        <https://orcid.org/0000-0003-3823-1990>, <https://orcid.org/0000-0002-4099-691X> ;
+    dcterms:publisher [ a foaf:Organization ; foaf:name "Institute of Computer Science, FORTH" ] ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcat:landingPage <https://github.com/philipposg/twinodis-kg> ;
+    void:vocabulary <https://w3id.org/twinodis/mfao#>, <https://w3id.org/twinodis/xai#>, <http://www.w3.org/ns/sosa/>,
+        <http://www.w3.org/2006/time#>, <http://www.w3.org/ns/prov#>, <http://www.w3.org/ns/dqv#> ;
+    void:subset :ontology, :alignment, :shapes, :demo ;
+    dcterms:hasPart :ontology, :alignment, :shapes, :demo .
+
+:ontology a dcat:Dataset, void:Dataset ;
+    dcterms:title "MFAO ontology with XAI module, version 1.6.0"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    void:triples 400 ;
+    dcat:distribution [ a dcat:Distribution ; dcterms:title "ontology/meteorology_v1.ttl" ;
+        dcat:accessURL <https://w3id.org/twinodis/mfao/1.6.0> ;
+        dcat:mediaType <https://www.iana.org/assignments/media-types/text/turtle> ] .
+
+:alignment a dcat:Dataset, void:Dataset ;
+    dcterms:title "SKOS alignment module"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    void:triples 27 ;
+    dcat:distribution [ a dcat:Distribution ; dcterms:title "ontology/mfao-align.ttl" ;
+        dcat:accessURL <https://github.com/philipposg/twinodis-kg> ;
+        dcat:mediaType <https://www.iana.org/assignments/media-types/text/turtle> ] .
+
+:shapes a dcat:Dataset, void:Dataset ;
+    dcterms:title "SHACL shapes"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    void:triples 511 ;
+    dcat:distribution [ a dcat:Distribution ; dcterms:title "ontology/shapes.ttl" ;
+        dcat:accessURL <https://w3id.org/twinodis/shapes> ;
+        dcat:mediaType <https://www.iana.org/assignments/media-types/text/turtle> ] .
+
+:demo a dcat:Dataset, void:Dataset ;
+    dcterms:title "Synthetic demo knowledge graph"@en ;
+    dcterms:description "Station graph, quality annotations and four attribution layers of a fictitious station. The graph is not stored in the repository; demo/run_demo.py generates it from a fixed seed."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    prov:wasGeneratedBy [ a prov:Activity ; dcterms:description "python demo/run_demo.py --keep out"@en ] ;
+    void:triples 510047 ;
+    dcat:landingPage <https://github.com/philipposg/twinodis-kg> .
