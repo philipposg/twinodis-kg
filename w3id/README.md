@@ -1,9 +1,5 @@
 # TwinODIS
 
-<!-- Release note, remove before the pull request to perma-id/w3id.org: this folder is submitted only
-after twinodis-kg is public and GitHub Pages serves https://philipposg.github.io/twinodis-kg/.
-Until then the redirect target returns 404. -->
-
 Permanent identifiers for the TwinODIS knowledge-graph resource: the MFAO-XAI ontology for weather
 observations and the machine-learning feature attributions linked to them, its SHACL shapes, and
 the namespace of instance data.
