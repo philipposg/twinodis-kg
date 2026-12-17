@@ -18,10 +18,14 @@ The fixture covers:
 The script runs this pipeline:
 
     generate → lift station (SOSA + DQV) → export attributions (mfao-attributions/1) → lift layers
-    → Oxigraph in memory → signature CQs S1, S2, S3, S3b
+    → Oxigraph in memory → signature CQs S1, S2, S3, S3b → competency queries D1–D6b
+
+The D queries as published name one Mesochorio reference time, instant and run pair. The script substitutes the demo's first
+positive precipitation case at k=1, as `pipeline/dwd_station.py` does for DWD, and compares the row counts with counts computed
+from the frame and the exports.
 
 It checks three things:
-- the SPARQL answers equal the pandas answers computed on the frames;
+- the SPARQL answers (S rows and D row counts) equal the pandas answers computed on the frames;
 - both equal `expected_answers.json`;
 - the facts hold: triple, record and observation counts, masked sources, and observation links.
 

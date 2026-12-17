@@ -40,7 +40,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
-from station_lifting import DATA_BASE, file_md5, lift_station_frame, quality_path  # noqa: E402
+from station_lifting import DATA_BASE, DERIVED_FROM, file_md5, lift_station_frame, quality_path  # noqa: E402
 from bridge_attributions import check, lift  # noqa: E402
 from export_attributions import LABEL_RULE, contributions, sources_of  # noqa: E402
 import signature_cqs as sc  # noqa: E402
@@ -268,11 +268,26 @@ def run(work: Path) -> dict:
         store.load(path=str(f), format=ox.RdfFormat.TURTLE)
     sq, seconds = sc.run_queries(lambda q: sc.sparql_oxigraph(store, q))
     pd_ans = pandas_answers(df, [p for p, _ in ex])
+    # D1-D6b as published name one Mesochorio reference time, instant and run pair; fill in the demo's, as
+    # pipeline/dwd_station.py does for DWD, and compare the row counts with counts computed from the frame and exports.
+    k1 = next(e for p, e in ex if p.name == f"{STATION}-precip-k1-logistic-combined.json")
+    first_pos = next(c["reference_time"] for c in k1["cases"] if c["actual"] == 1)
+    iri = f"{DATA_BASE}{STATION}/t_{pd.Timestamp(first_pos):%Y%m%dT%H%M}"
+    ref = sc.sparql_oxigraph(store, "PREFIX time: <http://www.w3.org/2006/time#> SELECT ?v WHERE "
+                             f"{{ <{iri}> time:inXSDDateTimeStamp ?v }}")[0]["v"]
+    d_sparql = {}
+    for name in sc.D_QUERIES:
+        key = name.split("_")[0]
+        rows = sc.sparql_oxigraph(store, sc.parametrised(name, ref, STATION, iri))
+        d_sparql[key] = int(rows[0]["eventsSharingAVariable"]) if key == "D6b" else len(rows)
+    d_pandas = sc.d_pandas({"variables": COLUMNS, "derived_from": DERIVED_FROM}, df, ex, pd_ans,
+                           pd.Timestamp(first_pos))
     facts = {"records": int(len(df)), "observations": st["observations"], "quality_annotations": st["quality_annotations"],
              "masked_sources": sum(1 for _, e in ex for c in e["cases"] for a in c["attributions"]
                                    for s in a["sources"] if s.get("masked")),
              "triples": len(store), **{k: v for k, v in counts.items()}}
-    return {"facts": facts, "sparql": canonical(sq), "pandas": canonical(pd_ans),
+    return {"facts": facts, "sparql": {**canonical(sq), "D_rows": d_sparql},
+            "pandas": {**canonical(pd_ans), "D_rows": d_pandas},
             "seconds": {"build": round(t_build, 1), "queries": seconds, "total": round(time.time() - t0, 1)}}
 
 
@@ -302,7 +317,7 @@ def main(argv=None) -> int:
     for name, ok in checks.items():
         print(f"{name}: {'OK' if ok else 'DIFFERS'}")
     if not all(checks.values()):
-        for q in sc.KEYS:
+        for q in [*sc.KEYS, "D_rows"]:
             for side in ("sparql", "pandas"):
                 if r[side][q] != exp["answers"][q]:
                     print(f"  {q} {side}: {json.dumps(r[side][q])}\n  {q} expected: {json.dumps(exp['answers'][q])}")

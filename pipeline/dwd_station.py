@@ -95,49 +95,6 @@ def prepare(cfg: dict, zips: list[Path]) -> pd.DataFrame:
     return out.reset_index(drop=True)
 
 
-def parametrised(name: str, ref: str, station: str, instant: str) -> str:
-    """D3 and D4 name one Crete reference time, D6/D6b two Crete run IRIs: fill in this station's."""
-    q = (ROOT / "queries" / name).read_text(encoding="utf-8")
-    if name.startswith("D3"):
-        q = q.replace('"2023-06-02T21:00:00+03:00"', f'"{ref}"')
-    if name.startswith("D4"):
-        q = q.replace("<https://w3id.org/twinodis/data/mesochorio/t_20230602T2050>", f"<{instant}>")
-    if name.startswith("D6"):
-        q = q.replace("/xai/e046-precip-k1-", f"/xai/{station}-precip-k1-")
-    return q
-
-
-D_QUERIES = ["D1_provenance.rq", "D2_quality.rq", "D3_inputs_with_time_and_unit.rq", "D4_derived_values.rq",
-             "D5_station_locations.rq", "D6_model_disagreement.rq", "D6b_shared_variable.rq"]
-
-
-def d_pandas(cfg: dict, model_df: pd.DataFrame, ex: list, pd_ans: dict, first_pos: pd.Timestamp) -> dict:
-    """Expected row counts of D1-D6b, computed from the frame and the exports, not from the RDF.
-    An observation exists in the station graph iff its value is not NaN in model_df (codes and implausible
-    values masked); xai:refersToObservation links regardless, so D2/D3/D4 count only existing ones."""
-    have = {(c, t.to_pydatetime()) for c in cfg["variables"] for t in model_df.loc[model_df[c].notna(), "timestamp"]}
-    flagged = pd_ans["_flagged"]
-    out = {"D1": sum(len(e["cases"]) for _, e in ex), "D2": 0, "D3": 0}
-    for _, e in ex:
-        for c in e["cases"]:
-            at_ref = pd.Timestamp(c["reference_time"]) == first_pos
-            for a in c["attributions"]:
-                obs = {(s["column"], sc.parse(s["time"])) for s in a["sources"]} & have
-                out["D2"] += len(obs & flagged)
-                # the bridge writes xai:hasLag (lag 0 included) for a single-source feature
-                lag = len(a["sources"]) == 1 and a["sources"][0].get("lag_records") is not None
-                if at_ref and lag:
-                    out["D3"] += len(obs)
-    row = model_df.loc[model_df["timestamp"] == first_pos].iloc[0]
-    out["D4"] = sum(int(pd.notna(row[s])) for v, srcs in cfg["derived_from"].items() if pd.notna(row[v])
-                     for s in srcs)
-    out["D5"] = 1  # one station, one sensor node (station_lifting: sosa:hosts ex:sensor)
-    L, X = pd_ans["_runs"][(1, "logistic")], pd_ans["_runs"][(1, "xgboost")]
-    out["D6"] = sum(len(L["tops"][r]) * len(X["tops"][r]) for r in set(L["tops"]) & set(X["tops"]))
-    out["D6b"] = sc.d12("k1", L, X)[0]["sharedVariable"]
-    return out
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--raw", type=Path, required=True, help="directory for the downloaded DWD zips (new, empty)")
@@ -216,17 +173,17 @@ def main(argv=None) -> int:
     ref = sc.sparql_oxigraph(store, "PREFIX time: <http://www.w3.org/2006/time#> SELECT ?v WHERE "
                              f"{{ <{iri}> time:inXSDDateTimeStamp ?v }}")[0]["v"]
     d_rows, d_answers = {}, {}
-    for name in D_QUERIES:
+    for name in sc.D_QUERIES:
         key = name.split("_")[0]
         tq = time.time()
-        rows = sc.sparql_oxigraph(store, parametrised(name, ref, STATION_ID, iri))
+        rows = sc.sparql_oxigraph(store, sc.parametrised(name, ref, STATION_ID, iri))
         seconds[key] = round(time.time() - tq, 2)
         d_rows[key] = (int(rows[0]["eventsSharingAVariable"]) if key == "D6b" else len(rows))
         if key in ("D4", "D5") or (key == "D2" and len(rows) <= 20):
             d_answers[key] = rows
         print(f"  SPARQL {key}: {d_rows[key]} [{seconds[key]} s]", flush=True)
     t = lap("D_queries", t)
-    d_expected = d_pandas(cfg, model_df, ex, pd_ans, pd.Timestamp(first_pos))
+    d_expected = sc.d_pandas(cfg, model_df, ex, pd_ans, pd.Timestamp(first_pos))
     d_agree = {q: d_rows[q] == d_expected[q] for q in d_rows}
     t = lap("pandas_D", t)
 

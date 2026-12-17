@@ -206,6 +206,50 @@ def d12(config: str, L: dict, X: dict) -> tuple[dict, dict]:
     return row, extra
 
 
+def parametrised(name: str, ref: str, station: str, instant: str) -> str:
+    """D3 and D4 name one Crete reference time, D6/D6b two Crete run IRIs: fill in another station's
+    (used by pipeline/dwd_station.py and demo/run_demo.py)."""
+    q = (ROOT / "queries" / name).read_text(encoding="utf-8")
+    if name.startswith("D3"):
+        q = q.replace('"2023-06-02T21:00:00+03:00"', f'"{ref}"')
+    if name.startswith("D4"):
+        q = q.replace("<https://w3id.org/twinodis/data/mesochorio/t_20230602T2050>", f"<{instant}>")
+    if name.startswith("D6"):
+        q = q.replace("/xai/e046-precip-k1-", f"/xai/{station}-precip-k1-")
+    return q
+
+
+D_QUERIES = ["D1_provenance.rq", "D2_quality.rq", "D3_inputs_with_time_and_unit.rq", "D4_derived_values.rq",
+             "D5_station_locations.rq", "D6_model_disagreement.rq", "D6b_shared_variable.rq"]
+
+
+def d_pandas(cfg: dict, model_df: pd.DataFrame, ex: list, pd_ans: dict, first_pos: pd.Timestamp) -> dict:
+    """Expected row counts of D1-D6b, computed from the frame and the exports, not from the RDF.
+    An observation exists in the station graph iff its value is not NaN in model_df (codes and implausible
+    values masked); xai:refersToObservation links regardless, so D2/D3/D4 count only existing ones."""
+    have = {(c, t.to_pydatetime()) for c in cfg["variables"] for t in model_df.loc[model_df[c].notna(), "timestamp"]}
+    flagged = pd_ans["_flagged"]
+    out = {"D1": sum(len(e["cases"]) for _, e in ex), "D2": 0, "D3": 0}
+    for _, e in ex:
+        for c in e["cases"]:
+            at_ref = pd.Timestamp(c["reference_time"]) == first_pos
+            for a in c["attributions"]:
+                obs = {(s["column"], parse(s["time"])) for s in a["sources"]} & have
+                out["D2"] += len(obs & flagged)
+                # the bridge writes xai:hasLag (lag 0 included) for a single-source feature
+                lag = len(a["sources"]) == 1 and a["sources"][0].get("lag_records") is not None
+                if at_ref and lag:
+                    out["D3"] += len(obs)
+    row = model_df.loc[model_df["timestamp"] == first_pos].iloc[0]
+    out["D4"] = sum(int(pd.notna(row[s])) for v, srcs in cfg["derived_from"].items() if pd.notna(row[v])
+                     for s in srcs)
+    out["D5"] = 1  # one station, one sensor node (station_lifting: sosa:hosts ex:sensor)
+    L, X = pd_ans["_runs"][(1, "logistic")], pd_ans["_runs"][(1, "xgboost")]
+    out["D6"] = sum(len(L["tops"][r]) * len(X["tops"][r]) for r in set(L["tops"]) & set(X["tops"]))
+    out["D6b"] = d12("k1", L, X)[0]["sharedVariable"]
+    return out
+
+
 def pandas_answers(keep=None, log=print) -> dict:
     times, position, flagged = station_records()
     out = {"S1": [], "S1_extra": {}, "S2": [], "S3": [], "S3_extra": [], "S3b": [], "flagged_readings": len(flagged)}
