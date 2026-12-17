@@ -1,7 +1,8 @@
 # Ontology quality checks: FOOPS! and OOPS! (2026-11-06)
 
 Only the ontology file `meteorology_v1.ttl` was sent to
-these services (no data). Raw responses are not included.
+these services (no data). Raw responses are not included, except the FOOPS! report for the released
+version 1.6.0 (`foops_1.6.0_file.json`).
 
 ## FOOPS! (FAIR assessment), file mode
 
@@ -35,6 +36,14 @@ declared for future use say so).
 **Still failing, all need decisions or the release:** licence (`dcterms:license`), author
 (`dcterms:creator`), publisher, citation (`dcterms:bibliographicCitation`), DOI (`bibo:doi`, from
 Zenodo), issued date (`dcterms:issued`, at release), logo, source. See `W3ID_AND_RELEASE.md`.
+
+### Released version 1.6.0 (2026-12-17), file mode
+
+Overall score **0.967**. 14 of the 15 checks run in file mode pass in full (OM1 6/6, OM2 4/4, OM4.1, OM4.2,
+OM5.1 2/2, OM5.2 2/2, FIND1, VOC1-VOC4 with 35/35 labels and descriptions, VER1, PURL1, RDF1). OM3 (detailed
+metadata) passes 3/6: no DOI, logo or source. The DOI is added when the Zenodo release is made. The
+resolution and registry tests still need the run by URI after the w3id redirect is live.
+Raw response: `foops_1.6.0_file.json`.
 
 ## OOPS! (pitfall scanner)
 
