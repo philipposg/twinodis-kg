@@ -9,8 +9,7 @@
     {"name": "Dekker, Rommert", "orcid": "0000-0003-3823-1990", "affiliation": "Erasmus University Rotterdam"},
     {"name": "Tzagkarakis, George", "orcid": "0000-0002-4099-691X", "affiliation": "Institute of Computer Science, FORTH"}
   ],
-  "license": "Apache-2.0",
+  "license": "apache-2.0",
   "keywords": ["ontology", "SOSA", "explainable AI", "feature attribution", "weather observations", "knowledge graph"],
-  "grants": [{"id": "10.3030/101160009"}],
   "notes": "Code under Apache-2.0; ontology, shapes, queries, documentation and demo data under CC-BY-4.0 (see README)."
 }
