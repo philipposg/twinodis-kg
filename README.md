@@ -96,7 +96,6 @@ DOI: to be added on release. See `CITATION.cff`.
 ## Licence
 
 Copyright 2026 Institute of Computer Science, FORTH.
-<!-- TOCHECK: confirm the copyright holder with FORTH before the repository is made public. -->
 
 | Applies to | Licence |
 | :--- | :--- |
