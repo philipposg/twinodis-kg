@@ -91,7 +91,7 @@ closely. Anyone who holds the owners' files can regenerate every layer exactly w
 
 F. Gouidis, T. Patkos, R. Dekker, G. Tzagkarakis. MFAO-XAI: A Vocabulary and Lifting Pipeline for
 Observation-Linked Forecast Attributions. Submitted to ESWC 2027 (Resources track).
-DOI: to be added on release. See `CITATION.cff`.
+DOI: [10.5281/zenodo.25349280](https://doi.org/10.5281/zenodo.25349280) (release 1.6.0). See `CITATION.cff`.
 
 ## Licence
 

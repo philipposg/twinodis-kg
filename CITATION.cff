@@ -4,6 +4,7 @@ title: "MFAO-XAI: A Vocabulary and Lifting Pipeline for Observation-Linked Forec
 type: software
 version: 1.6.0
 date-released: 2026-12-17
+doi: "10.5281/zenodo.25349280"
 license:
   - Apache-2.0
   - CC-BY-4.0
