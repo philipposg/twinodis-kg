@@ -17,7 +17,9 @@ a synthetic end-to-end demo.
 | | `https://w3id.org/twinodis/data/` | instance data (deterministic IRIs) |
 
 The `mfao#` and `xai#` terms are defined in one document, `ontology/meteorology_v1.ttl`
-(version 1.6.0, also at `ontology/1.6.0/`). The w3id redirect rules are in `w3id/`.
+(version 1.6.0, also at `ontology/1.6.0/`). The w3id redirect rules are in `w3id/`; they are requested in
+perma-id/w3id.org pull request 7589. Until it is merged, the same files are served at
+https://philipposg.github.io/twinodis-kg/ontology/.
 
 ## Contents
 
@@ -77,15 +79,17 @@ python pipeline/dwd_station.py --raw dwd_raw --out dwd_out
 Everything specific to the station, including the checksums of the source files, is in
 `pipeline/stations/dwd_01580.json`. Source: Deutscher Wetterdienst, CC BY 4.0.
 
-## Data not included
+## Data
 
-The station readings belong to the station owners and are not published here: no station
-observation graph, no CSV of readings and no attribution layer of real data is included.
-Attribution layers are withheld as well, because they can reveal the readings. For a linear model
-each contribution is an affine function of the reading, w_j (x_j − mean_j), so the contributions
-of every reference time reproduce the 10-minute series; TreeSHAP values also track the inputs
-closely. Anyone who holds the owners' files can regenerate every layer exactly with the code in
-`pipeline/` (see `docs/INPUT_CHECKSUMS.md` for the checksums of the input files).
+The Mesochorio attribution layers (16 test-period layers, 14 samples and the example cases of the earlier
+ontology paper on this station) are released under CC BY 4.0 as a separate Zenodo record (DOI to follow).
+They are `mfao-attributions/1` exports and lift into RDF with `pipeline/bridge_attributions.py`.
+
+The station readings belong to the station owners and are not published here: no station observation graph
+and no CSV of readings is included. They are available on request from the authors. A logistic contribution is
+an affine function of its reading, w_j (x_j − mean_j), so the layers determine some readings exactly; the
+station owners agreed to this release. Anyone who holds the owners' files can regenerate every layer exactly
+with the code in `pipeline/` (see `docs/INPUT_CHECKSUMS.md` for the checksums of the input files).
 
 ## Citation
 
