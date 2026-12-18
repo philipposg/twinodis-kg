@@ -82,7 +82,8 @@ Everything specific to the station, including the checksums of the source files,
 ## Data
 
 The Mesochorio attribution layers (16 test-period layers, 14 samples and the example cases of the earlier
-ontology paper on this station) are released under CC BY 4.0 as a separate Zenodo record (DOI to follow).
+ontology paper on this station) are released under CC BY 4.0 as a separate Zenodo record,
+[10.5281/zenodo.25364822](https://doi.org/10.5281/zenodo.25364822).
 They are `mfao-attributions/1` exports and lift into RDF with `pipeline/bridge_attributions.py`.
 
 The station readings belong to the station owners and are not published here: no station observation graph
