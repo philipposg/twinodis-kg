@@ -17,7 +17,7 @@ a synthetic end-to-end demo.
 | | `https://w3id.org/twinodis/data/` | instance data (deterministic IRIs) |
 
 The `mfao#` and `xai#` terms are defined in one document, `ontology/meteorology_v1.ttl`
-(version 1.6.0, also at `ontology/1.6.0/`). The w3id redirect rules are in `w3id/`; they are requested in
+(version 1.6.1, also at `ontology/1.6.1/`; 1.6.0 at `ontology/1.6.0/`). The w3id redirect rules are in `w3id/`; they are requested in
 perma-id/w3id.org pull request 7589. Until it is merged, the same files are served at
 https://philipposg.github.io/twinodis-kg/ontology/.
 
@@ -96,7 +96,8 @@ with the code in `pipeline/` (see `docs/INPUT_CHECKSUMS.md` for the checksums of
 
 F. Gouidis, T. Patkos, R. Dekker, G. Tzagkarakis. MFAO-XAI: A Vocabulary and Lifting Pipeline for
 Observation-Linked Forecast Attributions. Submitted to ESWC 2027 (Resources track).
-DOI: [10.5281/zenodo.25349280](https://doi.org/10.5281/zenodo.25349280) (release 1.6.0). See `CITATION.cff`.
+DOI (all versions): [10.5281/zenodo.25349279](https://doi.org/10.5281/zenodo.25349279); release 1.6.0:
+[10.5281/zenodo.25349280](https://doi.org/10.5281/zenodo.25349280). See `CITATION.cff`.
 
 ## Licence
 

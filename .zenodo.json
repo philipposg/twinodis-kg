@@ -1,6 +1,6 @@
 {
   "title": "MFAO-XAI: A Vocabulary and Lifting Pipeline for Observation-Linked Forecast Attributions",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "upload_type": "software",
   "description": "OWL ontology (MFAO and its XAI module), SHACL shapes, alignments, SPARQL competency queries, lifting and validation pipeline, and a synthetic end-to-end demo for weather observations and the machine-learning feature attributions linked to the observations they are computed from.",
   "creators": [

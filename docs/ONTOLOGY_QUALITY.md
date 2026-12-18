@@ -45,6 +45,11 @@ metadata) passes 3/6: no DOI, logo or source. The DOI is added when the Zenodo r
 resolution and registry tests still need the run by URI after the w3id redirect is live.
 Raw response: `foops_1.6.0_file.json`.
 
+### Version 1.6.1 (2026-12-18), file mode
+
+Overall score **1.0**: all 15 checks pass, including OM3 6/6 after the header gained `bibo:doi` (the Zenodo
+concept DOI 10.5281/zenodo.25349279), `dcterms:source` and `foaf:logo`. Raw response: `foops_1.6.1_file.json`.
+
 ## OOPS! (pitfall scanner)
 
 Not run. The REST service (`POST https://oops.linkeddata.es/rest`) returned HTTP 500 on 2026-11-06,
